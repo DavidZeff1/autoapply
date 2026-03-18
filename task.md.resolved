@@ -1,0 +1,16 @@
+# Job Auto-Applier App
+
+## Tasks
+
+- [x] Plan the application architecture and create implementation plan
+- [x] Set up project structure (Express server, minimal HTML UI)
+- [x] Build minimal config UI (plain HTML/CSS/JS — forms for all personal info sections)
+- [x] Build Express API (config CRUD, resume upload, logs, playbooks, Q&A, applied jobs)
+- [x] Build automation engine core (engine.js, formFiller.js, humanBehavior.js, popupDismisser.js, duplicateTracker.js)
+- [x] Build AI system (aiAnalyzer.js, coverLetterGen.js, missingQuestionTracker.js)
+- [x] Build playbook system (playbookManager.js, playbookExecutor.js)
+- [x] Build site modules (LinkedIn, Indeed, Glassdoor)
+- [x] Build advanced features (CAPTCHA solver, email verifier, account creator, resume converter)
+- [x] Set up scheduling (node-cron)
+- [ ] Install Playwright browsers (`npx playwright install chromium`)
+- [ ] Test end-to-end with real credentials

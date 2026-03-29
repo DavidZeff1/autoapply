@@ -4,6 +4,8 @@
  * to avoid bot detection on job application sites.
  */
 
+const os = require("os");
+
 const DEFAULT_CONFIG = {
   minDelay: 2000,
   maxDelay: 7000,
@@ -11,7 +13,7 @@ const DEFAULT_CONFIG = {
   typingMinDelay: 30,
   typingMaxDelay: 120,
   scrollMinDistance: 100,
-  scrollMaxDistance: 400
+  scrollMaxDistance: 400,
 };
 
 class HumanBehavior {
@@ -27,7 +29,7 @@ class HumanBehavior {
     const lo = min || this.config.minDelay;
     const hi = max || this.config.maxDelay;
     const delay = Math.floor(Math.random() * (hi - lo) + lo);
-    await new Promise(r => setTimeout(r, delay));
+    await new Promise((r) => setTimeout(r, delay));
     return delay;
   }
 
@@ -39,20 +41,24 @@ class HumanBehavior {
     await element.click();
     await this.randomDelay(200, 500);
 
-    // Clear existing text
+    // Clear existing text (platform-aware)
     if (opts.clear !== false) {
-      await page.keyboard.down('Meta');
-      await page.keyboard.press('a');
-      await page.keyboard.up('Meta');
+      const modifier = os.platform() === "darwin" ? "Meta" : "Control";
+      await page.keyboard.down(modifier);
+      await page.keyboard.press("a");
+      await page.keyboard.up(modifier);
       await this.randomDelay(50, 150);
-      await page.keyboard.press('Backspace');
+      await page.keyboard.press("Backspace");
       await this.randomDelay(100, 300);
     }
 
     // Type character by character with variable speed
     for (const char of text) {
       await page.keyboard.type(char, {
-        delay: this._randomInt(this.config.typingMinDelay, this.config.typingMaxDelay)
+        delay: this._randomInt(
+          this.config.typingMinDelay,
+          this.config.typingMaxDelay,
+        ),
       });
       // Occasional pause mid-typing (like thinking)
       if (Math.random() < 0.05) {
@@ -66,7 +72,9 @@ class HumanBehavior {
    * Click an element with human-like mouse movement
    */
   async humanClick(page, selector, opts = {}) {
-    const element = await page.waitForSelector(selector, { timeout: opts.timeout || 10000 });
+    const element = await page.waitForSelector(selector, {
+      timeout: opts.timeout || 10000,
+    });
     const box = await element.boundingBox();
     if (!box) throw new Error(`Element ${selector} has no bounding box`);
 
@@ -87,16 +95,18 @@ class HumanBehavior {
   /**
    * Scroll the page like a human would
    */
-  async humanScroll(page, direction = 'down', distance) {
-    const scrollDistance = distance || this._randomInt(
-      this.config.scrollMinDistance,
-      this.config.scrollMaxDistance
-    );
+  async humanScroll(page, direction = "down", distance) {
+    const scrollDistance =
+      distance ||
+      this._randomInt(
+        this.config.scrollMinDistance,
+        this.config.scrollMaxDistance,
+      );
     const steps = this._randomInt(3, 8);
     const stepSize = scrollDistance / steps;
 
     for (let i = 0; i < steps; i++) {
-      await page.mouse.wheel(0, direction === 'down' ? stepSize : -stepSize);
+      await page.mouse.wheel(0, direction === "down" ? stepSize : -stepSize);
       await this.randomDelay(50, 150);
     }
     this.actionCount++;
@@ -109,7 +119,7 @@ class HumanBehavior {
   async readPage(page) {
     const scrolls = this._randomInt(2, 5);
     for (let i = 0; i < scrolls; i++) {
-      await this.humanScroll(page, 'down');
+      await this.humanScroll(page, "down");
       await this.randomDelay(1000, 3000); // "reading" time
     }
   }
@@ -119,8 +129,10 @@ class HumanBehavior {
    */
   async takeBreak() {
     const breakTime = this.config.breakBetweenApps * (0.5 + Math.random());
-    console.log(`[HUMAN] Taking a ${Math.round(breakTime / 1000)}s break between applications`);
-    await new Promise(r => setTimeout(r, breakTime));
+    console.log(
+      `[HUMAN] Taking a ${Math.round(breakTime / 1000)}s break between applications`,
+    );
+    await new Promise((r) => setTimeout(r, breakTime));
   }
 
   /**
@@ -160,7 +172,14 @@ class HumanBehavior {
    */
   async _moveMouseHumanly(page, targetX, targetY) {
     const steps = this._randomInt(5, 15);
-    const currentPos = { x: this._randomInt(0, 800), y: this._randomInt(0, 600) };
+    // Use last known position or a nearby point (not random across screen)
+    if (!this._lastMousePos) {
+      this._lastMousePos = {
+        x: this._randomInt(200, 600),
+        y: this._randomInt(200, 400),
+      };
+    }
+    const currentPos = { ...this._lastMousePos };
 
     for (let i = 1; i <= steps; i++) {
       const progress = i / steps;
@@ -170,10 +189,11 @@ class HumanBehavior {
       const x = currentPos.x + (targetX - currentPos.x) * progress + wobbleX;
       const y = currentPos.y + (targetY - currentPos.y) * progress + wobbleY;
       await page.mouse.move(x, y);
-      await new Promise(r => setTimeout(r, this._randomInt(5, 25)));
+      await new Promise((r) => setTimeout(r, this._randomInt(5, 25)));
     }
     // Final precise move
     await page.mouse.move(targetX, targetY);
+    this._lastMousePos = { x: targetX, y: targetY };
   }
 
   _randomInt(min, max) {
@@ -185,7 +205,10 @@ class HumanBehavior {
    */
   reset() {
     this.actionCount = 0;
-    this.config = { ...DEFAULT_CONFIG, ...this.config };
+    this._lastMousePos = null;
+    // Properly reset delays to defaults, ignoring any fatigue inflation
+    this.config.minDelay = DEFAULT_CONFIG.minDelay;
+    this.config.maxDelay = DEFAULT_CONFIG.maxDelay;
   }
 }
 

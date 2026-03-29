@@ -4,54 +4,107 @@
  * to determine what data to fill from the user's config.
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
-const configPath = path.join(__dirname, '../../../data/config.json');
+const configPath = path.join(__dirname, "../../../data/config.json");
 
 // Field mapping: patterns → config paths
 const FIELD_MAPPINGS = [
   // Identity
-  { patterns: ['first.?name', 'fname', 'given.?name', 'prenom'], path: 'identity.firstName' },
-  { patterns: ['last.?name', 'lname', 'surname', 'family.?name', 'nom'], path: 'identity.lastName' },
-  { patterns: ['middle.?name', 'mname'], path: 'identity.middleName' },
-  { patterns: ['preferred.?name', 'display.?name', 'nickname'], path: 'identity.preferredName' },
-  { patterns: ['email', 'e-mail', 'email.?address'], path: 'identity.email' },
-  { patterns: ['phone', 'tel', 'mobile', 'cell', 'phone.?number'], path: 'identity.phone' },
-  { patterns: ['street', 'address.?line.?1', 'address1', 'addr1'], path: 'identity.street' },
-  { patterns: ['apt', 'unit', 'suite', 'address.?line.?2', 'address2'], path: 'identity.apt' },
-  { patterns: ['city', 'town', 'municipality'], path: 'identity.city' },
-  { patterns: ['state', 'province', 'region'], path: 'identity.state' },
-  { patterns: ['zip', 'postal', 'postcode', 'zip.?code'], path: 'identity.zip' },
-  { patterns: ['country'], path: 'identity.country' },
+  {
+    patterns: ["first.?name", "fname", "given.?name", "prenom"],
+    path: "identity.firstName",
+  },
+  {
+    patterns: ["last.?name", "lname", "surname", "family.?name", "nom"],
+    path: "identity.lastName",
+  },
+  { patterns: ["middle.?name", "mname"], path: "identity.middleName" },
+  {
+    patterns: ["preferred.?name", "display.?name", "nickname"],
+    path: "identity.preferredName",
+  },
+  { patterns: ["email", "e-mail", "email.?address"], path: "identity.email" },
+  {
+    patterns: ["phone", "tel", "mobile", "cell", "phone.?number"],
+    path: "identity.phone",
+  },
+  {
+    patterns: ["street", "address.?line.?1", "address1", "addr1"],
+    path: "identity.street",
+  },
+  {
+    patterns: ["apt", "unit", "suite", "address.?line.?2", "address2"],
+    path: "identity.apt",
+  },
+  { patterns: ["city", "town", "municipality"], path: "identity.city" },
+  { patterns: ["state", "province", "region"], path: "identity.state" },
+  {
+    patterns: ["zip", "postal", "postcode", "zip.?code"],
+    path: "identity.zip",
+  },
+  { patterns: ["country"], path: "identity.country" },
 
   // Online
-  { patterns: ['linkedin', 'linked.?in'], path: 'onlinePresence.linkedin' },
-  { patterns: ['github', 'git.?hub'], path: 'onlinePresence.github' },
-  { patterns: ['portfolio', 'website', 'personal.?site', 'web.?url'], path: 'onlinePresence.portfolio' },
-  { patterns: ['twitter', 'x.com'], path: 'onlinePresence.twitter' },
+  { patterns: ["linkedin", "linked.?in"], path: "onlinePresence.linkedin" },
+  { patterns: ["github", "git.?hub"], path: "onlinePresence.github" },
+  {
+    patterns: ["portfolio", "website", "personal.?site", "web.?url"],
+    path: "onlinePresence.portfolio",
+  },
+  { patterns: ["twitter", "x.com"], path: "onlinePresence.twitter" },
 
   // Professional
-  { patterns: ['current.?title', 'job.?title', 'position.?title'], path: 'professional.currentTitle' },
-  { patterns: ['current.?company', 'current.?employer', 'company.?name'], path: 'professional.currentCompany' },
-  { patterns: ['years?.?(?:of)?.?experience', 'total.?experience'], path: 'professional.yearsExp' },
-  { patterns: ['salary', 'expected.?salary', 'desired.?salary', 'compensation'], path: 'professional.salaryDesired' },
-  { patterns: ['start.?date', 'available', 'earliest.?start', 'availability'], path: 'professional.startDate' },
-  { patterns: ['notice.?period'], path: 'professional.noticePeriod' },
+  {
+    patterns: ["current.?title", "job.?title", "position.?title"],
+    path: "professional.currentTitle",
+  },
+  {
+    patterns: ["current.?company", "current.?employer", "company.?name"],
+    path: "professional.currentCompany",
+  },
+  {
+    patterns: ["years?.?(?:of)?.?experience", "total.?experience"],
+    path: "professional.yearsExp",
+  },
+  {
+    patterns: ["salary", "expected.?salary", "desired.?salary", "compensation"],
+    path: "professional.salaryDesired",
+  },
+  {
+    patterns: ["start.?date", "available", "earliest.?start", "availability"],
+    path: "professional.startDate",
+  },
+  { patterns: ["notice.?period"], path: "professional.noticePeriod" },
 
   // Legal
-  { patterns: ['work.?auth', 'authorized.?to.?work', 'legally.?authorized', 'eligible.?to.?work'], path: 'legal.workAuthorization' },
-  { patterns: ['sponsor', 'visa.?sponsor', 'require.?sponsor'], path: 'legal.sponsorship' },
-  { patterns: ['visa.?type', 'visa.?status'], path: 'legal.visaType' },
+  {
+    patterns: [
+      "work.?auth",
+      "authorized.?to.?work",
+      "legally.?authorized",
+      "eligible.?to.?work",
+    ],
+    path: "legal.workAuthorization",
+  },
+  {
+    patterns: ["sponsor", "visa.?sponsor", "require.?sponsor"],
+    path: "legal.sponsorship",
+  },
+  { patterns: ["visa.?type", "visa.?status"], path: "legal.visaType" },
 
   // EEO
-  { patterns: ['gender', 'sex'], path: 'eeo.gender' },
-  { patterns: ['race', 'ethnicity', 'racial'], path: 'eeo.race' },
-  { patterns: ['veteran', 'military'], path: 'eeo.veteran' },
-  { patterns: ['disability', 'disabled'], path: 'eeo.disability' },
+  { patterns: ["gender", "sex"], path: "eeo.gender" },
+  { patterns: ["race", "ethnicity", "racial"], path: "eeo.race" },
+  { patterns: ["veteran", "military"], path: "eeo.veteran" },
+  { patterns: ["disability", "disabled"], path: "eeo.disability" },
 
   // Application defaults
-  { patterns: ['hear.?about', 'how.?did.?you', 'referral.?source', 'source'], path: 'applicationDefaults.hearAbout' },
+  {
+    patterns: ["hear.?about", "how.?did.?you", "referral.?source", "source"],
+    path: "applicationDefaults.hearAbout",
+  },
 ];
 
 class FormFiller {
@@ -60,6 +113,24 @@ class FormFiller {
     this.qaBank = qaBank;
     this.filledFields = [];
     this.unknownFields = [];
+    this.missingTracker = null;
+    this.currentJob = null;
+  }
+
+  /**
+   * Set the missing question tracker reference
+   */
+  setMissingTracker(tracker) {
+    this.missingTracker = tracker;
+  }
+
+  /**
+   * Reset per-job state to avoid accumulation across applications
+   */
+  resetForNewJob(job) {
+    this.filledFields = [];
+    this.unknownFields = [];
+    this.currentJob = job || null;
   }
 
   /**
@@ -72,7 +143,7 @@ class FormFiller {
     for (const field of fields) {
       try {
         const value = this._findValue(field);
-        if (value !== null && value !== undefined && value !== '') {
+        if (value !== null && value !== undefined && value !== "") {
           await this._fillField(page, field, value, humanBehavior);
           this.filledFields.push({ ...field, value });
         } else {
@@ -80,20 +151,41 @@ class FormFiller {
           const qaValue = this._checkQABank(field);
           if (qaValue) {
             await this._fillField(page, field, qaValue, humanBehavior);
-            this.filledFields.push({ ...field, value: qaValue, source: 'qa-bank' });
+            this.filledFields.push({
+              ...field,
+              value: qaValue,
+              source: "qa-bank",
+            });
           } else {
             this.unknownFields.push(field);
+            // Report to missing question tracker
+            if (
+              this.missingTracker &&
+              (field.label || field.placeholder || field.name)
+            ) {
+              this.missingTracker.recordMissing(
+                field.label || field.placeholder || field.name,
+                {
+                  jobTitle: this.currentJob?.title || "",
+                  company: this.currentJob?.company || "",
+                  fieldType: field.type,
+                  selector: field.selector,
+                },
+              );
+            }
           }
         }
       } catch (err) {
-        console.log(`[FORM] Failed to fill field ${field.label || field.name}: ${err.message}`);
+        console.log(
+          `[FORM] Failed to fill field ${field.label || field.name}: ${err.message}`,
+        );
       }
     }
 
     return {
       filled: this.filledFields.length,
       unknown: this.unknownFields.length,
-      unknownFields: this.unknownFields
+      unknownFields: this.unknownFields,
     };
   }
 
@@ -112,7 +204,9 @@ class FormFiller {
       if (expectedValue && expectedValue !== field.value) {
         const similarity = this._stringSimilarity(field.value, expectedValue);
         if (similarity < 0.8) {
-          console.log(`[FORM] Correcting ${field.label}: "${field.value}" → "${expectedValue}"`);
+          console.log(
+            `[FORM] Correcting ${field.label}: "${field.value}" → "${expectedValue}"`,
+          );
           await this._fillField(page, field, expectedValue, humanBehavior);
           corrections++;
         }
@@ -129,48 +223,65 @@ class FormFiller {
     return page.evaluate(() => {
       const fields = [];
       const inputs = document.querySelectorAll(
-        'input:not([type="hidden"]):not([type="submit"]):not([type="button"]), select, textarea'
+        'input:not([type="hidden"]):not([type="submit"]):not([type="button"]), select, textarea',
       );
 
       for (const input of inputs) {
-        if (!input.offsetParent) continue; // Skip hidden
+        // Check visibility: offsetParent is null for hidden elements,
+        // but also for position:fixed elements, so check computed visibility too
+        const style = window.getComputedStyle(input);
+        if (
+          !input.offsetParent &&
+          style.position !== "fixed" &&
+          style.position !== "sticky"
+        )
+          continue;
+        if (style.display === "none" || style.visibility === "hidden") continue;
 
         // Find associated label
-        let label = '';
+        let label = "";
         const id = input.id;
         if (id) {
           const labelEl = document.querySelector(`label[for="${id}"]`);
           if (labelEl) label = labelEl.textContent.trim();
         }
         if (!label) {
-          const parent = input.closest('label, .form-group, .field, .form-field, [class*="field"]');
+          const parent = input.closest(
+            'label, .form-group, .field, .form-field, [class*="field"]',
+          );
           if (parent) {
-            const labelEl = parent.querySelector('label, .label, [class*="label"]');
+            const labelEl = parent.querySelector(
+              'label, .label, [class*="label"]',
+            );
             if (labelEl) label = labelEl.textContent.trim();
           }
         }
         // Also check aria-label
-        if (!label) label = input.getAttribute('aria-label') || '';
+        if (!label) label = input.getAttribute("aria-label") || "";
 
         fields.push({
           tagName: input.tagName.toLowerCase(),
-          type: input.type || 'text',
-          name: input.name || '',
-          id: input.id || '',
-          placeholder: input.placeholder || '',
+          type: input.type || "text",
+          name: input.name || "",
+          id: input.id || "",
+          placeholder: input.placeholder || "",
           label: label,
-          value: input.value || '',
+          value: input.value || "",
           required: input.required,
-          ariaLabel: input.getAttribute('aria-label') || '',
-          autocomplete: input.getAttribute('autocomplete') || '',
+          ariaLabel: input.getAttribute("aria-label") || "",
+          autocomplete: input.getAttribute("autocomplete") || "",
           selector: input.id
             ? `#${input.id}`
             : input.name
               ? `[name="${input.name}"]`
               : `${input.tagName.toLowerCase()}[placeholder="${input.placeholder}"]`,
-          options: input.tagName === 'SELECT'
-            ? Array.from(input.options).map(o => ({ value: o.value, text: o.textContent.trim() }))
-            : null
+          options:
+            input.tagName === "SELECT"
+              ? Array.from(input.options).map((o) => ({
+                  value: o.value,
+                  text: o.textContent.trim(),
+                }))
+              : null,
         });
       }
       return fields;
@@ -182,15 +293,21 @@ class FormFiller {
    */
   _findValue(field) {
     const searchText = [
-      field.label, field.name, field.id, field.placeholder,
-      field.ariaLabel, field.autocomplete
-    ].join(' ').toLowerCase();
+      field.label,
+      field.name,
+      field.id,
+      field.placeholder,
+      field.ariaLabel,
+      field.autocomplete,
+    ]
+      .join(" ")
+      .toLowerCase();
 
     for (const mapping of FIELD_MAPPINGS) {
       for (const pattern of mapping.patterns) {
-        if (new RegExp(pattern, 'i').test(searchText)) {
+        if (new RegExp(pattern, "i").test(searchText)) {
           const value = this._getNestedValue(this.personalInfo, mapping.path);
-          if (value !== undefined && value !== null && value !== '') {
+          if (value !== undefined && value !== null && value !== "") {
             return String(value);
           }
         }
@@ -199,20 +316,23 @@ class FormFiller {
 
     // Check autocomplete attribute for standard field types
     const autocompleteMap = {
-      'given-name': 'identity.firstName',
-      'family-name': 'identity.lastName',
-      'email': 'identity.email',
-      'tel': 'identity.phone',
-      'street-address': 'identity.street',
-      'address-level2': 'identity.city',
-      'address-level1': 'identity.state',
-      'postal-code': 'identity.zip',
-      'country-name': 'identity.country',
-      'url': 'onlinePresence.portfolio',
+      "given-name": "identity.firstName",
+      "family-name": "identity.lastName",
+      email: "identity.email",
+      tel: "identity.phone",
+      "street-address": "identity.street",
+      "address-level2": "identity.city",
+      "address-level1": "identity.state",
+      "postal-code": "identity.zip",
+      "country-name": "identity.country",
+      url: "onlinePresence.portfolio",
     };
 
     if (field.autocomplete && autocompleteMap[field.autocomplete]) {
-      return this._getNestedValue(this.personalInfo, autocompleteMap[field.autocomplete]);
+      return this._getNestedValue(
+        this.personalInfo,
+        autocompleteMap[field.autocomplete],
+      );
     }
 
     return null;
@@ -222,7 +342,9 @@ class FormFiller {
    * Check Q&A bank for matching answers
    */
   _checkQABank(field) {
-    const searchText = (field.label || field.placeholder || field.name || '').toLowerCase().trim();
+    const searchText = (field.label || field.placeholder || field.name || "")
+      .toLowerCase()
+      .trim();
     if (!searchText) return null;
 
     for (const qa of this.qaBank) {
@@ -243,11 +365,11 @@ class FormFiller {
    * Fill a specific field
    */
   async _fillField(page, field, value, humanBehavior) {
-    if (field.tagName === 'select') {
+    if (field.tagName === "select") {
       await this._fillSelect(page, field, value, humanBehavior);
-    } else if (field.type === 'checkbox' || field.type === 'radio') {
+    } else if (field.type === "checkbox" || field.type === "radio") {
       await this._fillCheckbox(page, field, value);
-    } else if (field.type === 'file') {
+    } else if (field.type === "file") {
       // File uploads handled separately
       return;
     } else {
@@ -269,14 +391,18 @@ class FormFiller {
     const valueLower = value.toLowerCase().trim();
 
     // Try exact match first
-    let matched = field.options.find(o =>
-      o.value.toLowerCase() === valueLower || o.text.toLowerCase() === valueLower
+    let matched = field.options.find(
+      (o) =>
+        o.value.toLowerCase() === valueLower ||
+        o.text.toLowerCase() === valueLower,
     );
 
     // Try includes match
     if (!matched) {
-      matched = field.options.find(o =>
-        o.text.toLowerCase().includes(valueLower) || valueLower.includes(o.text.toLowerCase())
+      matched = field.options.find(
+        (o) =>
+          o.text.toLowerCase().includes(valueLower) ||
+          valueLower.includes(o.text.toLowerCase()),
       );
     }
 
@@ -287,7 +413,7 @@ class FormFiller {
         if (!opt.value) continue; // Skip empty options
         const score = Math.max(
           this._stringSimilarity(opt.text.toLowerCase(), valueLower),
-          this._stringSimilarity(opt.value.toLowerCase(), valueLower)
+          this._stringSimilarity(opt.value.toLowerCase(), valueLower),
         );
         if (score > bestScore && score > 0.5) {
           bestScore = score;
@@ -306,7 +432,9 @@ class FormFiller {
   }
 
   async _fillCheckbox(page, field, value) {
-    const shouldCheck = ['yes', 'true', '1', 'on'].includes(value.toLowerCase());
+    const shouldCheck = ["yes", "true", "1", "on"].includes(
+      value.toLowerCase(),
+    );
     const isChecked = await page.isChecked(field.selector);
     if (shouldCheck !== isChecked) {
       await page.click(field.selector);
@@ -314,7 +442,7 @@ class FormFiller {
   }
 
   _getNestedValue(obj, path) {
-    return path.split('.').reduce((o, k) => o?.[k], obj);
+    return path.split(".").reduce((o, k) => o?.[k], obj);
   }
 
   _stringSimilarity(str1, str2) {
@@ -338,7 +466,7 @@ class FormFiller {
         matrix[i][j] = Math.min(
           matrix[i - 1][j] + 1,
           matrix[i][j - 1] + 1,
-          matrix[i - 1][j - 1] + cost
+          matrix[i - 1][j - 1] + cost,
         );
       }
     }
@@ -349,9 +477,12 @@ class FormFiller {
     return {
       totalFilled: this.filledFields.length,
       totalUnknown: this.unknownFields.length,
-      unknownFields: this.unknownFields.map(f => ({
-        label: f.label, name: f.name, placeholder: f.placeholder, type: f.type
-      }))
+      unknownFields: this.unknownFields.map((f) => ({
+        label: f.label,
+        name: f.name,
+        placeholder: f.placeholder,
+        type: f.type,
+      })),
     };
   }
 }

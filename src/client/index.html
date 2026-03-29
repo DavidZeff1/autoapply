@@ -1,626 +1,1511 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AutoApply — AI Job Auto-Applier</title>
-  <meta name="description" content="AI-powered job application automation engine with config dashboard">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="index.css">
-</head>
-<body>
-  <!-- ═══════ SIDEBAR ═══════ -->
-  <nav id="sidebar" class="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoApply — Job Auto-Applier</title>
+    <meta
+      name="description"
+      content="Job application automation engine with config dashboard"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <nav id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+            />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+        </div>
+        <span class="brand-text">AutoApply</span>
       </div>
-      <span class="brand-text">AutoApply</span>
+      <ul class="nav-links" id="navLinks">
+        <li>
+          <a href="#" class="nav-link active" data-page="dashboard">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-page="personal-info">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span>Personal Info</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-page="job-profiles">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+            </svg>
+            <span>Job Profiles</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-page="site-settings">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+            <span>Settings</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-page="qa-bank">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span>Q&A Bank</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-page="applied-jobs">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="9 11 12 14 22 4" />
+              <path
+                d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+              />
+            </svg>
+            <span>Applied Jobs</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-page="playbooks">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path
+                d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+              />
+            </svg>
+            <span>Playbooks</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-page="run-logs">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            <span>Run Logs</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="status-indicator" id="engineStatus">
+          <span class="status-dot idle"></span>
+          <span class="status-text">Engine Idle</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ═══════ MAIN CONTENT ═══════ -->
+    <main id="mainContent" class="main-content">
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <button class="btn btn-primary btn-glow" id="btnRunNow">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            Run Now
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" id="statApplied">
+            <div class="stat-icon applied">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="9 11 12 14 22 4" />
+                <path
+                  d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+                />
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="totalApplied">0</span>
+              <span class="stat-label">Total Applied</span>
+            </div>
+          </div>
+          <div class="stat-card" id="statPending">
+            <div class="stat-icon pending">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="totalPending">0</span>
+              <span class="stat-label">Pending Review</span>
+            </div>
+          </div>
+          <div class="stat-card" id="statInterviews">
+            <div class="stat-icon interviews">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="totalInterviews">0</span>
+              <span class="stat-label">Interviews</span>
+            </div>
+          </div>
+          <div class="stat-card" id="statProfiles">
+            <div class="stat-icon profiles">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="totalProfiles">0</span>
+              <span class="stat-label">Job Profiles</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card" id="recentActivityCard">
+            <div class="card-header"><h3>Recent Activity</h3></div>
+            <div class="card-body" id="recentActivity">
+              <div class="empty-state">
+                <svg
+                  width="48"
+                  height="48"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  opacity="0.3"
+                >
+                  <path
+                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                  />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <p>
+                  No recent activity yet. Click "Run Now" to start applying!
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="missingInfoCard">
+            <div class="card-header">
+              <h3>Missing Info</h3>
+              <span class="badge" id="missingBadge" style="display: none"
+                >0</span
+              >
+            </div>
+            <div class="card-body" id="missingInfoList">
+              <div class="empty-state">
+                <svg
+                  width="48"
+                  height="48"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  opacity="0.3"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <p>
+                  No unanswered questions. The bot will report questions it
+                  can't answer here.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="nextRunCard">
+          <div class="card-header"><h3>Schedule</h3></div>
+          <div class="card-body">
+            <div class="schedule-info">
+              <div class="schedule-item">
+                <span class="schedule-label">Cron Pattern</span>
+                <code id="cronPattern">0 8 * * 1-5</code>
+              </div>
+              <div class="schedule-item">
+                <span class="schedule-label">Translation</span>
+                <span id="cronTranslation">Weekdays at 8:00 AM</span>
+              </div>
+              <div class="schedule-item">
+                <span class="schedule-label">Max Apps Per Run</span>
+                <span id="maxApps">25</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PERSONAL INFO -->
+      <section id="page-personal-info" class="page">
+        <div class="page-header">
+          <h1>Personal Information</h1>
+          <button class="btn btn-primary" id="btnSavePersonalInfo">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+              />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Save All
+          </button>
+        </div>
+        <div class="tabs" id="personalInfoTabs">
+          <button class="tab active" data-tab="identity">
+            Identity & Contact
+          </button>
+          <button class="tab" data-tab="online">Online Presence</button>
+          <button class="tab" data-tab="professional">Professional</button>
+          <button class="tab" data-tab="work-history">Work History</button>
+          <button class="tab" data-tab="education">Education</button>
+          <button class="tab" data-tab="skills">Skills</button>
+          <button class="tab" data-tab="legal">Legal</button>
+          <button class="tab" data-tab="extras">Extras</button>
+        </div>
+        <div id="personalInfoContent" class="tab-content">
+          <!-- Identity Tab -->
+          <div class="tab-panel active" data-panel="identity">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>First Name</label
+                ><input
+                  type="text"
+                  id="pi-firstName"
+                  class="form-input"
+                  placeholder="John"
+                />
+              </div>
+              <div class="form-group">
+                <label>Last Name</label
+                ><input
+                  type="text"
+                  id="pi-lastName"
+                  class="form-input"
+                  placeholder="Doe"
+                />
+              </div>
+              <div class="form-group">
+                <label>Middle Name</label
+                ><input
+                  type="text"
+                  id="pi-middleName"
+                  class="form-input"
+                  placeholder="M."
+                />
+              </div>
+              <div class="form-group">
+                <label>Preferred Name</label
+                ><input
+                  type="text"
+                  id="pi-preferredName"
+                  class="form-input"
+                  placeholder="Johnny"
+                />
+              </div>
+              <div class="form-group">
+                <label>Pronouns</label>
+                <select id="pi-pronouns" class="form-input">
+                  <option value="">Select...</option>
+                  <option value="he/him">He/Him</option>
+                  <option value="she/her">She/Her</option>
+                  <option value="they/them">They/Them</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Date of Birth</label
+                ><input type="date" id="pi-dob" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>Primary Email</label
+                ><input
+                  type="email"
+                  id="pi-email"
+                  class="form-input"
+                  placeholder="john@example.com"
+                />
+              </div>
+              <div class="form-group">
+                <label>Secondary Email</label
+                ><input
+                  type="email"
+                  id="pi-email2"
+                  class="form-input"
+                  placeholder="john.alt@example.com"
+                />
+              </div>
+              <div class="form-group">
+                <label>Primary Phone</label
+                ><input
+                  type="tel"
+                  id="pi-phone"
+                  class="form-input"
+                  placeholder="+1 555 123 4567"
+                />
+              </div>
+              <div class="form-group">
+                <label>Secondary Phone</label
+                ><input
+                  type="tel"
+                  id="pi-phone2"
+                  class="form-input"
+                  placeholder="+1 555 987 6543"
+                />
+              </div>
+            </div>
+            <h3 class="section-title">Address</h3>
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label>Street Address</label
+                ><input
+                  type="text"
+                  id="pi-street"
+                  class="form-input"
+                  placeholder="123 Main Street"
+                />
+              </div>
+              <div class="form-group">
+                <label>Apt / Unit</label
+                ><input
+                  type="text"
+                  id="pi-apt"
+                  class="form-input"
+                  placeholder="Apt 4B"
+                />
+              </div>
+              <div class="form-group">
+                <label>City</label
+                ><input
+                  type="text"
+                  id="pi-city"
+                  class="form-input"
+                  placeholder="New York"
+                />
+              </div>
+              <div class="form-group">
+                <label>State / Province</label
+                ><input
+                  type="text"
+                  id="pi-state"
+                  class="form-input"
+                  placeholder="NY"
+                />
+              </div>
+              <div class="form-group">
+                <label>ZIP / Postal Code</label
+                ><input
+                  type="text"
+                  id="pi-zip"
+                  class="form-input"
+                  placeholder="10001"
+                />
+              </div>
+              <div class="form-group">
+                <label>Country</label
+                ><input
+                  type="text"
+                  id="pi-country"
+                  class="form-input"
+                  placeholder="United States"
+                />
+              </div>
+              <div class="form-group">
+                <label>Nationality</label
+                ><input
+                  type="text"
+                  id="pi-nationality"
+                  class="form-input"
+                  placeholder="American"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Online Presence Tab -->
+          <div class="tab-panel" data-panel="online">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>LinkedIn URL</label
+                ><input
+                  type="url"
+                  id="pi-linkedin"
+                  class="form-input"
+                  placeholder="https://linkedin.com/in/..."
+                />
+              </div>
+              <div class="form-group">
+                <label>GitHub URL</label
+                ><input
+                  type="url"
+                  id="pi-github"
+                  class="form-input"
+                  placeholder="https://github.com/..."
+                />
+              </div>
+              <div class="form-group">
+                <label>Portfolio / Website</label
+                ><input
+                  type="url"
+                  id="pi-portfolio"
+                  class="form-input"
+                  placeholder="https://yoursite.com"
+                />
+              </div>
+              <div class="form-group">
+                <label>Twitter / X</label
+                ><input
+                  type="text"
+                  id="pi-twitter"
+                  class="form-input"
+                  placeholder="@handle"
+                />
+              </div>
+              <div class="form-group">
+                <label>Stack Overflow</label
+                ><input
+                  type="url"
+                  id="pi-stackoverflow"
+                  class="form-input"
+                  placeholder="https://stackoverflow.com/users/..."
+                />
+              </div>
+              <div class="form-group">
+                <label>Kaggle</label
+                ><input
+                  type="url"
+                  id="pi-kaggle"
+                  class="form-input"
+                  placeholder="https://kaggle.com/..."
+                />
+              </div>
+              <div class="form-group">
+                <label>Behance</label
+                ><input
+                  type="url"
+                  id="pi-behance"
+                  class="form-input"
+                  placeholder="https://behance.net/..."
+                />
+              </div>
+              <div class="form-group">
+                <label>Blog URL</label
+                ><input
+                  type="url"
+                  id="pi-blog"
+                  class="form-input"
+                  placeholder="https://blog.example.com"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Professional Tab -->
+          <div class="tab-panel" data-panel="professional">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Current Job Title</label
+                ><input
+                  type="text"
+                  id="pi-currentTitle"
+                  class="form-input"
+                  placeholder="Senior Software Engineer"
+                />
+              </div>
+              <div class="form-group">
+                <label>Current Company</label
+                ><input
+                  type="text"
+                  id="pi-currentCompany"
+                  class="form-input"
+                  placeholder="Acme Corp"
+                />
+              </div>
+              <div class="form-group">
+                <label>Current Industry</label
+                ><input
+                  type="text"
+                  id="pi-currentIndustry"
+                  class="form-input"
+                  placeholder="Technology"
+                />
+              </div>
+              <div class="form-group">
+                <label>Years of Experience</label
+                ><input
+                  type="number"
+                  id="pi-yearsExp"
+                  class="form-input"
+                  placeholder="5"
+                />
+              </div>
+              <div class="form-group">
+                <label>Desired Job Titles</label
+                ><input
+                  type="text"
+                  id="pi-desiredTitles"
+                  class="form-input"
+                  placeholder="Staff Engineer, Tech Lead (comma-separated)"
+                />
+              </div>
+              <div class="form-group">
+                <label>Desired Industries</label
+                ><input
+                  type="text"
+                  id="pi-desiredIndustries"
+                  class="form-input"
+                  placeholder="Tech, Finance (comma-separated)"
+                />
+              </div>
+              <div class="form-group">
+                <label>Salary Min</label
+                ><input
+                  type="number"
+                  id="pi-salaryMin"
+                  class="form-input"
+                  placeholder="120000"
+                />
+              </div>
+              <div class="form-group">
+                <label>Salary Desired</label
+                ><input
+                  type="number"
+                  id="pi-salaryDesired"
+                  class="form-input"
+                  placeholder="150000"
+                />
+              </div>
+              <div class="form-group">
+                <label>Currency</label
+                ><input
+                  type="text"
+                  id="pi-salaryCurrency"
+                  class="form-input"
+                  placeholder="USD"
+                />
+              </div>
+              <div class="form-group">
+                <label>Pay Period</label>
+                <select id="pi-salaryPeriod" class="form-input">
+                  <option value="annual">Annual</option>
+                  <option value="hourly">Hourly</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Earliest Start Date</label
+                ><input type="date" id="pi-startDate" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>Notice Period</label>
+                <select id="pi-noticePeriod" class="form-input">
+                  <option value="immediately">Immediately</option>
+                  <option value="2 weeks">2 Weeks</option>
+                  <option value="1 month">1 Month</option>
+                  <option value="2 months">2 Months</option>
+                  <option value="3 months">3 Months</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Open to Relocation</label>
+                <select id="pi-relocation" class="form-input">
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Work Mode</label>
+                <select id="pi-workMode" class="form-input">
+                  <option value="remote">Remote</option>
+                  <option value="hybrid">Hybrid</option>
+                  <option value="onsite">Onsite</option>
+                  <option value="any">Any</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Travel Willingness</label>
+                <select id="pi-travel" class="form-input">
+                  <option value="0">0%</option>
+                  <option value="25">25%</option>
+                  <option value="50">50%</option>
+                  <option value="75">75%</option>
+                  <option value="100">100%</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Employment Type</label>
+                <select id="pi-employmentType" class="form-input">
+                  <option value="full-time">Full-time</option>
+                  <option value="part-time">Part-time</option>
+                  <option value="contract">Contract</option>
+                  <option value="freelance">Freelance</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Work History Tab -->
+          <div class="tab-panel" data-panel="work-history">
+            <div class="list-section" id="workHistoryList">
+              <div class="empty-state">
+                <p>No work history added yet.</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary" id="btnAddWork">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Add Position
+            </button>
+          </div>
+
+          <!-- Education Tab -->
+          <div class="tab-panel" data-panel="education">
+            <div class="list-section" id="educationList">
+              <div class="empty-state">
+                <p>No education records added yet.</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary" id="btnAddEdu">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Add Education
+            </button>
+          </div>
+
+          <!-- Skills Tab -->
+          <div class="tab-panel" data-panel="skills">
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label>Technical Skills</label>
+                <textarea
+                  id="pi-techSkills"
+                  class="form-input"
+                  rows="3"
+                  placeholder="JavaScript (Advanced), Python (Intermediate), SQL (Expert)..."
+                ></textarea>
+              </div>
+              <div class="form-group full-width">
+                <label>Software & Tools</label>
+                <textarea
+                  id="pi-tools"
+                  class="form-input"
+                  rows="3"
+                  placeholder="Jira, VS Code, Docker, AWS, Tableau..."
+                ></textarea>
+              </div>
+              <div class="form-group full-width">
+                <label>Programming Languages</label>
+                <textarea
+                  id="pi-progLangs"
+                  class="form-input"
+                  rows="2"
+                  placeholder="JavaScript (5 yrs), Python (3 yrs), Go (1 yr)..."
+                ></textarea>
+              </div>
+              <div class="form-group full-width">
+                <label>Frameworks & Libraries</label>
+                <textarea
+                  id="pi-frameworks"
+                  class="form-input"
+                  rows="2"
+                  placeholder="React, Node.js, Django, TensorFlow..."
+                ></textarea>
+              </div>
+              <div class="form-group">
+                <label>Typing Speed (WPM)</label
+                ><input
+                  type="number"
+                  id="pi-wpm"
+                  class="form-input"
+                  placeholder="75"
+                />
+              </div>
+            </div>
+            <h3 class="section-title">Certifications</h3>
+            <div class="list-section" id="certList">
+              <div class="empty-state"><p>No certifications added yet.</p></div>
+            </div>
+            <button class="btn btn-secondary" id="btnAddCert">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Add Certification
+            </button>
+            <h3 class="section-title">Languages</h3>
+            <div class="list-section" id="langList">
+              <div class="empty-state"><p>No languages added yet.</p></div>
+            </div>
+            <button class="btn btn-secondary" id="btnAddLang">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Add Language
+            </button>
+          </div>
+
+          <!-- Legal Tab -->
+          <div class="tab-panel" data-panel="legal">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Work Authorization</label>
+                <select id="pi-workAuth" class="form-input">
+                  <option value="">Select...</option>
+                  <option value="citizen">Citizen</option>
+                  <option value="permanent-resident">Permanent Resident</option>
+                  <option value="visa-holder">Visa Holder</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Country of Authorization</label
+                ><input
+                  type="text"
+                  id="pi-authCountry"
+                  class="form-input"
+                  placeholder="United States"
+                />
+              </div>
+              <div class="form-group">
+                <label>Visa Type</label
+                ><input
+                  type="text"
+                  id="pi-visaType"
+                  class="form-input"
+                  placeholder="H-1B, O-1, etc."
+                />
+              </div>
+              <div class="form-group">
+                <label>Visa Expiration</label
+                ><input type="date" id="pi-visaExpiry" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>Require Sponsorship</label>
+                <select id="pi-sponsorship" class="form-input">
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </div>
+            </div>
+            <h3 class="section-title">EEO (Optional)</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Gender</label>
+                <select id="pi-gender" class="form-input">
+                  <option value="">Prefer not to say</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="non-binary">Non-binary</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Race / Ethnicity</label>
+                <select id="pi-race" class="form-input">
+                  <option value="">Prefer not to say</option>
+                  <option value="white">White</option>
+                  <option value="black">Black or African American</option>
+                  <option value="hispanic">Hispanic or Latino</option>
+                  <option value="asian">Asian</option>
+                  <option value="native">
+                    American Indian / Alaska Native
+                  </option>
+                  <option value="pacific">
+                    Native Hawaiian / Pacific Islander
+                  </option>
+                  <option value="two-or-more">Two or More Races</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Veteran Status</label>
+                <select id="pi-veteran" class="form-input">
+                  <option value="">Prefer not to say</option>
+                  <option value="not-veteran">Not a veteran</option>
+                  <option value="veteran">Veteran</option>
+                  <option value="disabled-veteran">Disabled Veteran</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Disability Status</label>
+                <select id="pi-disability" class="form-input">
+                  <option value="">Prefer not to say</option>
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+              </div>
+            </div>
+            <h3 class="section-title">Background</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Consent to Background Check</label>
+                <select id="pi-bgCheck" class="form-input">
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Consent to Drug Testing</label>
+                <select id="pi-drugTest" class="form-input">
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Driver's License</label>
+                <select id="pi-driversLicense" class="form-input">
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>License Type / Class</label
+                ><input
+                  type="text"
+                  id="pi-licenseType"
+                  class="form-input"
+                  placeholder="Class C"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Extras Tab -->
+          <div class="tab-panel" data-panel="extras">
+            <h3 class="section-title">References</h3>
+            <div class="list-section" id="refList">
+              <div class="empty-state"><p>No references added yet.</p></div>
+            </div>
+            <button class="btn btn-secondary" id="btnAddRef">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Add Reference
+            </button>
+            <h3 class="section-title">Emergency Contact</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Name</label
+                ><input type="text" id="pi-ecName" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>Relationship</label
+                ><input type="text" id="pi-ecRelation" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>Phone</label
+                ><input type="tel" id="pi-ecPhone" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>Email</label
+                ><input type="email" id="pi-ecEmail" class="form-input" />
+              </div>
+            </div>
+            <h3 class="section-title">Application Defaults</h3>
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label>Cover Letter Template</label>
+                <textarea
+                  id="pi-coverTemplate"
+                  class="form-input"
+                  rows="6"
+                  placeholder="Dear Hiring Manager,&#10;&#10;I am writing to express my interest in the {jobTitle} position at {company}...&#10;&#10;Use {company}, {jobTitle}, {skills} as variables."
+                ></textarea>
+              </div>
+              <div class="form-group full-width">
+                <label>"How did you hear about us?" — Default Answer</label>
+                <input
+                  type="text"
+                  id="pi-hearAbout"
+                  class="form-input"
+                  placeholder="Online job board"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOB PROFILES -->
+      <section id="page-job-profiles" class="page">
+        <div class="page-header">
+          <h1>Job Profiles</h1>
+          <button class="btn btn-primary" id="btnAddProfile">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Profile
+          </button>
+        </div>
+        <div id="profilesList" class="profiles-grid">
+          <div class="empty-state">
+            <svg
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              opacity="0.3"
+            >
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+            </svg>
+            <p>
+              No job profiles yet. Create one to define what jobs to apply for.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SITE SETTINGS -->
+      <section id="page-site-settings" class="page">
+        <div class="page-header">
+          <h1>Settings & Credentials</h1>
+          <button class="btn btn-primary" id="btnSaveSettings">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+              />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Save Settings
+          </button>
+        </div>
+        <div class="tabs" id="settingsTabs">
+          <button class="tab active" data-tab="general">General</button>
+          <button class="tab" data-tab="credentials">Site Credentials</button>
+          <button class="tab" data-tab="captcha-config">CAPTCHA</button>
+          <button class="tab" data-tab="email-config">Email IMAP</button>
+        </div>
+        <div id="settingsContent" class="tab-content">
+          <div class="tab-panel active" data-panel="general">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Cron Schedule</label
+                ><input
+                  type="text"
+                  id="set-schedule"
+                  class="form-input"
+                  placeholder="0 8 * * 1-5"
+                />
+              </div>
+              <div class="form-group">
+                <label>Max Apps Per Run</label
+                ><input
+                  type="number"
+                  id="set-maxApps"
+                  class="form-input"
+                  placeholder="25"
+                />
+              </div>
+              <div class="form-group">
+                <label>Min Relevance Score (0-100)</label
+                ><input
+                  type="number"
+                  id="set-minRelevance"
+                  class="form-input"
+                  placeholder="60"
+                  min="0"
+                  max="100"
+                />
+              </div>
+              <div class="form-group">
+                <label>Min Delay (ms)</label
+                ><input
+                  type="number"
+                  id="set-minDelay"
+                  class="form-input"
+                  placeholder="2000"
+                />
+              </div>
+              <div class="form-group">
+                <label>Max Delay (ms)</label
+                ><input
+                  type="number"
+                  id="set-maxDelay"
+                  class="form-input"
+                  placeholder="7000"
+                />
+              </div>
+              <div class="form-group">
+                <label>Break Between Apps (ms)</label
+                ><input
+                  type="number"
+                  id="set-breakMs"
+                  class="form-input"
+                  placeholder="60000"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="tab-panel" data-panel="credentials">
+            <h3 class="section-title">LinkedIn</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Email</label
+                ><input
+                  type="email"
+                  id="cred-linkedin-email"
+                  class="form-input"
+                />
+              </div>
+              <div class="form-group">
+                <label>Password</label
+                ><input
+                  type="password"
+                  id="cred-linkedin-password"
+                  class="form-input"
+                />
+              </div>
+            </div>
+            <h3 class="section-title">Indeed</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Email</label
+                ><input
+                  type="email"
+                  id="cred-indeed-email"
+                  class="form-input"
+                />
+              </div>
+              <div class="form-group">
+                <label>Password</label
+                ><input
+                  type="password"
+                  id="cred-indeed-password"
+                  class="form-input"
+                />
+              </div>
+            </div>
+            <h3 class="section-title">Glassdoor</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Email</label
+                ><input
+                  type="email"
+                  id="cred-glassdoor-email"
+                  class="form-input"
+                />
+              </div>
+              <div class="form-group">
+                <label>Password</label
+                ><input
+                  type="password"
+                  id="cred-glassdoor-password"
+                  class="form-input"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="tab-panel" data-panel="captcha-config">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>CAPTCHA Provider</label>
+                <select id="set-captchaProvider" class="form-input">
+                  <option value="">None</option>
+                  <option value="2captcha">2Captcha</option>
+                  <option value="anti-captcha">Anti-Captcha</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>CAPTCHA API Key</label
+                ><input
+                  type="password"
+                  id="set-captchaKey"
+                  class="form-input"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="tab-panel" data-panel="email-config">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>IMAP Host</label
+                ><input
+                  type="text"
+                  id="set-imapHost"
+                  class="form-input"
+                  placeholder="imap.gmail.com"
+                />
+              </div>
+              <div class="form-group">
+                <label>IMAP Port</label
+                ><input
+                  type="number"
+                  id="set-imapPort"
+                  class="form-input"
+                  placeholder="993"
+                />
+              </div>
+              <div class="form-group">
+                <label>Email</label
+                ><input type="email" id="set-imapUser" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>Password / App Password</label
+                ><input type="password" id="set-imapPass" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label>Notification Email</label
+                ><input
+                  type="email"
+                  id="set-notifEmail"
+                  class="form-input"
+                  placeholder="Get run summaries here"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Q&A BANK -->
+      <section id="page-qa-bank" class="page">
+        <div class="page-header">
+          <h1>Q&A Bank</h1>
+          <button class="btn btn-primary" id="btnAddQA">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Q&A
+          </button>
+        </div>
+        <div id="qaList" class="qa-list">
+          <div class="empty-state">
+            <svg
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              opacity="0.3"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <p>
+              No Q&A pairs yet. Add answers to common application questions.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPLIED JOBS -->
+      <section id="page-applied-jobs" class="page">
+        <div class="page-header">
+          <h1>Applied Jobs</h1>
+          <div class="filter-group">
+            <select id="appliedFilter" class="form-input" style="width: auto">
+              <option value="all">All Statuses</option>
+              <option value="applied">Applied</option>
+              <option value="under-review">Under Review</option>
+              <option value="interview">Interview</option>
+              <option value="offer">Offer</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+        <div id="appliedList" class="applied-list">
+          <div class="empty-state">
+            <svg
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              opacity="0.3"
+            >
+              <polyline points="9 11 12 14 22 4" />
+              <path
+                d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+              />
+            </svg>
+            <p>
+              No applications tracked yet. Jobs will appear here after each run.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLAYBOOKS -->
+      <section id="page-playbooks" class="page">
+        <div class="page-header"><h1>Playbooks</h1></div>
+        <div id="playbooksList" class="playbooks-list">
+          <div class="empty-state">
+            <svg
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              opacity="0.3"
+            >
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path
+                d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+              />
+            </svg>
+            <p>
+              No playbooks learned yet. The bot learns application flows
+              automatically.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RUN LOGS -->
+      <section id="page-run-logs" class="page">
+        <div class="page-header"><h1>Run Logs</h1></div>
+        <div id="runLogsList" class="run-logs-list">
+          <div class="empty-state">
+            <svg
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              opacity="0.3"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            <p>
+              No runs yet. Trigger a manual run or wait for the next scheduled
+              run.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══════ MODAL ═══════ -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal" id="modal">
+        <div class="modal-header">
+          <h3 id="modalTitle">Modal</h3>
+          <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter"></div>
+      </div>
     </div>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#" class="nav-link active" data-page="dashboard">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        <span>Dashboard</span>
-      </a></li>
-      <li><a href="#" class="nav-link" data-page="personal-info">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Personal Info</span>
-      </a></li>
-      <li><a href="#" class="nav-link" data-page="job-profiles">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-        <span>Job Profiles</span>
-      </a></li>
-      <li><a href="#" class="nav-link" data-page="site-settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Settings</span>
-      </a></li>
-      <li><a href="#" class="nav-link" data-page="qa-bank">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span>Q&A Bank</span>
-      </a></li>
-      <li><a href="#" class="nav-link" data-page="applied-jobs">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Applied Jobs</span>
-      </a></li>
-      <li><a href="#" class="nav-link" data-page="playbooks">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>Playbooks</span>
-      </a></li>
-      <li><a href="#" class="nav-link" data-page="run-logs">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        <span>Run Logs</span>
-      </a></li>
-    </ul>
-    <div class="sidebar-footer">
-      <div class="status-indicator" id="engineStatus">
-        <span class="status-dot idle"></span>
-        <span class="status-text">Engine Idle</span>
-      </div>
-    </div>
-  </nav>
 
-  <!-- ═══════ MAIN CONTENT ═══════ -->
-  <main id="mainContent" class="main-content">
-    <!-- DASHBOARD -->
-    <section id="page-dashboard" class="page active">
-      <div class="page-header">
-        <h1>Dashboard</h1>
-        <button class="btn btn-primary btn-glow" id="btnRunNow">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Run Now
-        </button>
-      </div>
+    <!-- ═══════ TOAST ═══════ -->
+    <div class="toast-container" id="toastContainer"></div>
 
-      <div class="stats-grid">
-        <div class="stat-card" id="statApplied">
-          <div class="stat-icon applied"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-          <div class="stat-info">
-            <span class="stat-value" id="totalApplied">0</span>
-            <span class="stat-label">Total Applied</span>
-          </div>
-        </div>
-        <div class="stat-card" id="statPending">
-          <div class="stat-icon pending"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-          <div class="stat-info">
-            <span class="stat-value" id="totalPending">0</span>
-            <span class="stat-label">Pending Review</span>
-          </div>
-        </div>
-        <div class="stat-card" id="statInterviews">
-          <div class="stat-icon interviews"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-          <div class="stat-info">
-            <span class="stat-value" id="totalInterviews">0</span>
-            <span class="stat-label">Interviews</span>
-          </div>
-        </div>
-        <div class="stat-card" id="statProfiles">
-          <div class="stat-icon profiles"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
-          <div class="stat-info">
-            <span class="stat-value" id="totalProfiles">0</span>
-            <span class="stat-label">Job Profiles</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="dashboard-grid">
-        <div class="card" id="recentActivityCard">
-          <div class="card-header"><h3>Recent Activity</h3></div>
-          <div class="card-body" id="recentActivity">
-            <div class="empty-state">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <p>No recent activity yet. Click "Run Now" to start applying!</p>
-            </div>
-          </div>
-        </div>
-        <div class="card" id="missingInfoCard">
-          <div class="card-header">
-            <h3>Missing Info</h3>
-            <span class="badge" id="missingBadge" style="display:none">0</span>
-          </div>
-          <div class="card-body" id="missingInfoList">
-            <div class="empty-state">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              <p>No unanswered questions. The bot will report questions it can't answer here.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" id="nextRunCard">
-        <div class="card-header"><h3>Schedule</h3></div>
-        <div class="card-body">
-          <div class="schedule-info">
-            <div class="schedule-item">
-              <span class="schedule-label">Cron Pattern</span>
-              <code id="cronPattern">0 8 * * 1-5</code>
-            </div>
-            <div class="schedule-item">
-              <span class="schedule-label">Translation</span>
-              <span id="cronTranslation">Weekdays at 8:00 AM</span>
-            </div>
-            <div class="schedule-item">
-              <span class="schedule-label">Max Apps Per Run</span>
-              <span id="maxApps">25</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PERSONAL INFO -->
-    <section id="page-personal-info" class="page">
-      <div class="page-header">
-        <h1>Personal Information</h1>
-        <button class="btn btn-primary" id="btnSavePersonalInfo">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          Save All
-        </button>
-      </div>
-      <div class="tabs" id="personalInfoTabs">
-        <button class="tab active" data-tab="identity">Identity & Contact</button>
-        <button class="tab" data-tab="online">Online Presence</button>
-        <button class="tab" data-tab="professional">Professional</button>
-        <button class="tab" data-tab="work-history">Work History</button>
-        <button class="tab" data-tab="education">Education</button>
-        <button class="tab" data-tab="skills">Skills</button>
-        <button class="tab" data-tab="legal">Legal</button>
-        <button class="tab" data-tab="extras">Extras</button>
-      </div>
-      <div id="personalInfoContent" class="tab-content">
-        <!-- Identity Tab -->
-        <div class="tab-panel active" data-panel="identity">
-          <div class="form-grid">
-            <div class="form-group"><label>First Name</label><input type="text" id="pi-firstName" class="form-input" placeholder="John"></div>
-            <div class="form-group"><label>Last Name</label><input type="text" id="pi-lastName" class="form-input" placeholder="Doe"></div>
-            <div class="form-group"><label>Middle Name</label><input type="text" id="pi-middleName" class="form-input" placeholder="M."></div>
-            <div class="form-group"><label>Preferred Name</label><input type="text" id="pi-preferredName" class="form-input" placeholder="Johnny"></div>
-            <div class="form-group"><label>Pronouns</label>
-              <select id="pi-pronouns" class="form-input">
-                <option value="">Select...</option>
-                <option value="he/him">He/Him</option>
-                <option value="she/her">She/Her</option>
-                <option value="they/them">They/Them</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Date of Birth</label><input type="date" id="pi-dob" class="form-input"></div>
-            <div class="form-group"><label>Primary Email</label><input type="email" id="pi-email" class="form-input" placeholder="john@example.com"></div>
-            <div class="form-group"><label>Secondary Email</label><input type="email" id="pi-email2" class="form-input" placeholder="john.alt@example.com"></div>
-            <div class="form-group"><label>Primary Phone</label><input type="tel" id="pi-phone" class="form-input" placeholder="+1 555 123 4567"></div>
-            <div class="form-group"><label>Secondary Phone</label><input type="tel" id="pi-phone2" class="form-input" placeholder="+1 555 987 6543"></div>
-          </div>
-          <h3 class="section-title">Address</h3>
-          <div class="form-grid">
-            <div class="form-group full-width"><label>Street Address</label><input type="text" id="pi-street" class="form-input" placeholder="123 Main Street"></div>
-            <div class="form-group"><label>Apt / Unit</label><input type="text" id="pi-apt" class="form-input" placeholder="Apt 4B"></div>
-            <div class="form-group"><label>City</label><input type="text" id="pi-city" class="form-input" placeholder="New York"></div>
-            <div class="form-group"><label>State / Province</label><input type="text" id="pi-state" class="form-input" placeholder="NY"></div>
-            <div class="form-group"><label>ZIP / Postal Code</label><input type="text" id="pi-zip" class="form-input" placeholder="10001"></div>
-            <div class="form-group"><label>Country</label><input type="text" id="pi-country" class="form-input" placeholder="United States"></div>
-            <div class="form-group"><label>Nationality</label><input type="text" id="pi-nationality" class="form-input" placeholder="American"></div>
-          </div>
-        </div>
-
-        <!-- Online Presence Tab -->
-        <div class="tab-panel" data-panel="online">
-          <div class="form-grid">
-            <div class="form-group"><label>LinkedIn URL</label><input type="url" id="pi-linkedin" class="form-input" placeholder="https://linkedin.com/in/..."></div>
-            <div class="form-group"><label>GitHub URL</label><input type="url" id="pi-github" class="form-input" placeholder="https://github.com/..."></div>
-            <div class="form-group"><label>Portfolio / Website</label><input type="url" id="pi-portfolio" class="form-input" placeholder="https://yoursite.com"></div>
-            <div class="form-group"><label>Twitter / X</label><input type="text" id="pi-twitter" class="form-input" placeholder="@handle"></div>
-            <div class="form-group"><label>Stack Overflow</label><input type="url" id="pi-stackoverflow" class="form-input" placeholder="https://stackoverflow.com/users/..."></div>
-            <div class="form-group"><label>Kaggle</label><input type="url" id="pi-kaggle" class="form-input" placeholder="https://kaggle.com/..."></div>
-            <div class="form-group"><label>Behance</label><input type="url" id="pi-behance" class="form-input" placeholder="https://behance.net/..."></div>
-            <div class="form-group"><label>Blog URL</label><input type="url" id="pi-blog" class="form-input" placeholder="https://blog.example.com"></div>
-          </div>
-        </div>
-
-        <!-- Professional Tab -->
-        <div class="tab-panel" data-panel="professional">
-          <div class="form-grid">
-            <div class="form-group"><label>Current Job Title</label><input type="text" id="pi-currentTitle" class="form-input" placeholder="Senior Software Engineer"></div>
-            <div class="form-group"><label>Current Company</label><input type="text" id="pi-currentCompany" class="form-input" placeholder="Acme Corp"></div>
-            <div class="form-group"><label>Current Industry</label><input type="text" id="pi-currentIndustry" class="form-input" placeholder="Technology"></div>
-            <div class="form-group"><label>Years of Experience</label><input type="number" id="pi-yearsExp" class="form-input" placeholder="5"></div>
-            <div class="form-group"><label>Desired Job Titles</label><input type="text" id="pi-desiredTitles" class="form-input" placeholder="Staff Engineer, Tech Lead (comma-separated)"></div>
-            <div class="form-group"><label>Desired Industries</label><input type="text" id="pi-desiredIndustries" class="form-input" placeholder="Tech, Finance (comma-separated)"></div>
-            <div class="form-group"><label>Salary Min</label><input type="number" id="pi-salaryMin" class="form-input" placeholder="120000"></div>
-            <div class="form-group"><label>Salary Desired</label><input type="number" id="pi-salaryDesired" class="form-input" placeholder="150000"></div>
-            <div class="form-group"><label>Currency</label><input type="text" id="pi-salaryCurrency" class="form-input" placeholder="USD"></div>
-            <div class="form-group"><label>Pay Period</label>
-              <select id="pi-salaryPeriod" class="form-input">
-                <option value="annual">Annual</option>
-                <option value="hourly">Hourly</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Earliest Start Date</label><input type="date" id="pi-startDate" class="form-input"></div>
-            <div class="form-group"><label>Notice Period</label>
-              <select id="pi-noticePeriod" class="form-input">
-                <option value="immediately">Immediately</option>
-                <option value="2 weeks">2 Weeks</option>
-                <option value="1 month">1 Month</option>
-                <option value="2 months">2 Months</option>
-                <option value="3 months">3 Months</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Open to Relocation</label>
-              <select id="pi-relocation" class="form-input">
-                <option value="no">No</option>
-                <option value="yes">Yes</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Work Mode</label>
-              <select id="pi-workMode" class="form-input">
-                <option value="remote">Remote</option>
-                <option value="hybrid">Hybrid</option>
-                <option value="onsite">Onsite</option>
-                <option value="any">Any</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Travel Willingness</label>
-              <select id="pi-travel" class="form-input">
-                <option value="0">0%</option>
-                <option value="25">25%</option>
-                <option value="50">50%</option>
-                <option value="75">75%</option>
-                <option value="100">100%</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Employment Type</label>
-              <select id="pi-employmentType" class="form-input">
-                <option value="full-time">Full-time</option>
-                <option value="part-time">Part-time</option>
-                <option value="contract">Contract</option>
-                <option value="freelance">Freelance</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Work History Tab -->
-        <div class="tab-panel" data-panel="work-history">
-          <div class="list-section" id="workHistoryList">
-            <div class="empty-state">
-              <p>No work history added yet.</p>
-            </div>
-          </div>
-          <button class="btn btn-secondary" id="btnAddWork">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Position
-          </button>
-        </div>
-
-        <!-- Education Tab -->
-        <div class="tab-panel" data-panel="education">
-          <div class="list-section" id="educationList">
-            <div class="empty-state">
-              <p>No education records added yet.</p>
-            </div>
-          </div>
-          <button class="btn btn-secondary" id="btnAddEdu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Education
-          </button>
-        </div>
-
-        <!-- Skills Tab -->
-        <div class="tab-panel" data-panel="skills">
-          <div class="form-grid">
-            <div class="form-group full-width">
-              <label>Technical Skills</label>
-              <textarea id="pi-techSkills" class="form-input" rows="3" placeholder="JavaScript (Advanced), Python (Intermediate), SQL (Expert)..."></textarea>
-            </div>
-            <div class="form-group full-width">
-              <label>Software & Tools</label>
-              <textarea id="pi-tools" class="form-input" rows="3" placeholder="Jira, VS Code, Docker, AWS, Tableau..."></textarea>
-            </div>
-            <div class="form-group full-width">
-              <label>Programming Languages</label>
-              <textarea id="pi-progLangs" class="form-input" rows="2" placeholder="JavaScript (5 yrs), Python (3 yrs), Go (1 yr)..."></textarea>
-            </div>
-            <div class="form-group full-width">
-              <label>Frameworks & Libraries</label>
-              <textarea id="pi-frameworks" class="form-input" rows="2" placeholder="React, Node.js, Django, TensorFlow..."></textarea>
-            </div>
-            <div class="form-group"><label>Typing Speed (WPM)</label><input type="number" id="pi-wpm" class="form-input" placeholder="75"></div>
-          </div>
-          <h3 class="section-title">Certifications</h3>
-          <div class="list-section" id="certList">
-            <div class="empty-state"><p>No certifications added yet.</p></div>
-          </div>
-          <button class="btn btn-secondary" id="btnAddCert">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Certification
-          </button>
-          <h3 class="section-title">Languages</h3>
-          <div class="list-section" id="langList">
-            <div class="empty-state"><p>No languages added yet.</p></div>
-          </div>
-          <button class="btn btn-secondary" id="btnAddLang">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Language
-          </button>
-        </div>
-
-        <!-- Legal Tab -->
-        <div class="tab-panel" data-panel="legal">
-          <div class="form-grid">
-            <div class="form-group"><label>Work Authorization</label>
-              <select id="pi-workAuth" class="form-input">
-                <option value="">Select...</option>
-                <option value="citizen">Citizen</option>
-                <option value="permanent-resident">Permanent Resident</option>
-                <option value="visa-holder">Visa Holder</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Country of Authorization</label><input type="text" id="pi-authCountry" class="form-input" placeholder="United States"></div>
-            <div class="form-group"><label>Visa Type</label><input type="text" id="pi-visaType" class="form-input" placeholder="H-1B, O-1, etc."></div>
-            <div class="form-group"><label>Visa Expiration</label><input type="date" id="pi-visaExpiry" class="form-input"></div>
-            <div class="form-group"><label>Require Sponsorship</label>
-              <select id="pi-sponsorship" class="form-input">
-                <option value="no">No</option>
-                <option value="yes">Yes</option>
-              </select>
-            </div>
-          </div>
-          <h3 class="section-title">EEO (Optional)</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>Gender</label>
-              <select id="pi-gender" class="form-input">
-                <option value="">Prefer not to say</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="non-binary">Non-binary</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Race / Ethnicity</label>
-              <select id="pi-race" class="form-input">
-                <option value="">Prefer not to say</option>
-                <option value="white">White</option>
-                <option value="black">Black or African American</option>
-                <option value="hispanic">Hispanic or Latino</option>
-                <option value="asian">Asian</option>
-                <option value="native">American Indian / Alaska Native</option>
-                <option value="pacific">Native Hawaiian / Pacific Islander</option>
-                <option value="two-or-more">Two or More Races</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Veteran Status</label>
-              <select id="pi-veteran" class="form-input">
-                <option value="">Prefer not to say</option>
-                <option value="not-veteran">Not a veteran</option>
-                <option value="veteran">Veteran</option>
-                <option value="disabled-veteran">Disabled Veteran</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Disability Status</label>
-              <select id="pi-disability" class="form-input">
-                <option value="">Prefer not to say</option>
-                <option value="no">No</option>
-                <option value="yes">Yes</option>
-              </select>
-            </div>
-          </div>
-          <h3 class="section-title">Background</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>Consent to Background Check</label>
-              <select id="pi-bgCheck" class="form-input"><option value="yes">Yes</option><option value="no">No</option></select>
-            </div>
-            <div class="form-group"><label>Consent to Drug Testing</label>
-              <select id="pi-drugTest" class="form-input"><option value="yes">Yes</option><option value="no">No</option></select>
-            </div>
-            <div class="form-group"><label>Driver's License</label>
-              <select id="pi-driversLicense" class="form-input"><option value="yes">Yes</option><option value="no">No</option></select>
-            </div>
-            <div class="form-group"><label>License Type / Class</label><input type="text" id="pi-licenseType" class="form-input" placeholder="Class C"></div>
-          </div>
-        </div>
-
-        <!-- Extras Tab -->
-        <div class="tab-panel" data-panel="extras">
-          <h3 class="section-title">References</h3>
-          <div class="list-section" id="refList">
-            <div class="empty-state"><p>No references added yet.</p></div>
-          </div>
-          <button class="btn btn-secondary" id="btnAddRef">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Reference
-          </button>
-          <h3 class="section-title">Emergency Contact</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>Name</label><input type="text" id="pi-ecName" class="form-input"></div>
-            <div class="form-group"><label>Relationship</label><input type="text" id="pi-ecRelation" class="form-input"></div>
-            <div class="form-group"><label>Phone</label><input type="tel" id="pi-ecPhone" class="form-input"></div>
-            <div class="form-group"><label>Email</label><input type="email" id="pi-ecEmail" class="form-input"></div>
-          </div>
-          <h3 class="section-title">Application Defaults</h3>
-          <div class="form-grid">
-            <div class="form-group full-width">
-              <label>Cover Letter Template</label>
-              <textarea id="pi-coverTemplate" class="form-input" rows="6" placeholder="Dear Hiring Manager,&#10;&#10;I am writing to express my interest in the {jobTitle} position at {company}...&#10;&#10;Use {company}, {jobTitle}, {skills} as variables."></textarea>
-            </div>
-            <div class="form-group full-width">
-              <label>"How did you hear about us?" — Default Answer</label>
-              <input type="text" id="pi-hearAbout" class="form-input" placeholder="Online job board">
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- JOB PROFILES -->
-    <section id="page-job-profiles" class="page">
-      <div class="page-header">
-        <h1>Job Profiles</h1>
-        <button class="btn btn-primary" id="btnAddProfile">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Add Profile
-        </button>
-      </div>
-      <div id="profilesList" class="profiles-grid">
-        <div class="empty-state">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-          <p>No job profiles yet. Create one to define what jobs to apply for.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SITE SETTINGS -->
-    <section id="page-site-settings" class="page">
-      <div class="page-header">
-        <h1>Settings & Credentials</h1>
-        <button class="btn btn-primary" id="btnSaveSettings">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          Save Settings
-        </button>
-      </div>
-      <div class="tabs" id="settingsTabs">
-        <button class="tab active" data-tab="general">General</button>
-        <button class="tab" data-tab="credentials">Site Credentials</button>
-        <button class="tab" data-tab="ai-config">AI & API Keys</button>
-        <button class="tab" data-tab="email-config">Email IMAP</button>
-      </div>
-      <div id="settingsContent" class="tab-content">
-        <div class="tab-panel active" data-panel="general">
-          <div class="form-grid">
-            <div class="form-group"><label>Cron Schedule</label><input type="text" id="set-schedule" class="form-input" placeholder="0 8 * * 1-5"></div>
-            <div class="form-group"><label>Max Apps Per Run</label><input type="number" id="set-maxApps" class="form-input" placeholder="25"></div>
-            <div class="form-group"><label>Min Relevance Score (0-100)</label><input type="number" id="set-minRelevance" class="form-input" placeholder="60" min="0" max="100"></div>
-            <div class="form-group"><label>Min Delay (ms)</label><input type="number" id="set-minDelay" class="form-input" placeholder="2000"></div>
-            <div class="form-group"><label>Max Delay (ms)</label><input type="number" id="set-maxDelay" class="form-input" placeholder="7000"></div>
-            <div class="form-group"><label>Break Between Apps (ms)</label><input type="number" id="set-breakMs" class="form-input" placeholder="60000"></div>
-          </div>
-        </div>
-        <div class="tab-panel" data-panel="credentials">
-          <h3 class="section-title">LinkedIn</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>Email</label><input type="email" id="cred-linkedin-email" class="form-input"></div>
-            <div class="form-group"><label>Password</label><input type="password" id="cred-linkedin-password" class="form-input"></div>
-          </div>
-          <h3 class="section-title">Indeed</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>Email</label><input type="email" id="cred-indeed-email" class="form-input"></div>
-            <div class="form-group"><label>Password</label><input type="password" id="cred-indeed-password" class="form-input"></div>
-          </div>
-          <h3 class="section-title">Glassdoor</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>Email</label><input type="email" id="cred-glassdoor-email" class="form-input"></div>
-            <div class="form-group"><label>Password</label><input type="password" id="cred-glassdoor-password" class="form-input"></div>
-          </div>
-        </div>
-        <div class="tab-panel" data-panel="ai-config">
-          <div class="form-grid">
-            <div class="form-group"><label>AI Provider</label>
-              <select id="set-aiProvider" class="form-input">
-                <option value="openai">OpenAI</option>
-                <option value="anthropic">Anthropic</option>
-              </select>
-            </div>
-            <div class="form-group"><label>AI API Key</label><input type="password" id="set-aiKey" class="form-input" placeholder="sk-..."></div>
-            <div class="form-group"><label>CAPTCHA Provider</label>
-              <select id="set-captchaProvider" class="form-input">
-                <option value="">None</option>
-                <option value="2captcha">2Captcha</option>
-                <option value="anti-captcha">Anti-Captcha</option>
-              </select>
-            </div>
-            <div class="form-group"><label>CAPTCHA API Key</label><input type="password" id="set-captchaKey" class="form-input"></div>
-          </div>
-        </div>
-        <div class="tab-panel" data-panel="email-config">
-          <div class="form-grid">
-            <div class="form-group"><label>IMAP Host</label><input type="text" id="set-imapHost" class="form-input" placeholder="imap.gmail.com"></div>
-            <div class="form-group"><label>IMAP Port</label><input type="number" id="set-imapPort" class="form-input" placeholder="993"></div>
-            <div class="form-group"><label>Email</label><input type="email" id="set-imapUser" class="form-input"></div>
-            <div class="form-group"><label>Password / App Password</label><input type="password" id="set-imapPass" class="form-input"></div>
-            <div class="form-group"><label>Notification Email</label><input type="email" id="set-notifEmail" class="form-input" placeholder="Get run summaries here"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Q&A BANK -->
-    <section id="page-qa-bank" class="page">
-      <div class="page-header">
-        <h1>Q&A Bank</h1>
-        <button class="btn btn-primary" id="btnAddQA">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Add Q&A
-        </button>
-      </div>
-      <div id="qaList" class="qa-list">
-        <div class="empty-state">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          <p>No Q&A pairs yet. Add answers to common application questions.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- APPLIED JOBS -->
-    <section id="page-applied-jobs" class="page">
-      <div class="page-header">
-        <h1>Applied Jobs</h1>
-        <div class="filter-group">
-          <select id="appliedFilter" class="form-input" style="width:auto">
-            <option value="all">All Statuses</option>
-            <option value="applied">Applied</option>
-            <option value="under-review">Under Review</option>
-            <option value="interview">Interview</option>
-            <option value="offer">Offer</option>
-            <option value="rejected">Rejected</option>
-          </select>
-        </div>
-      </div>
-      <div id="appliedList" class="applied-list">
-        <div class="empty-state">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <p>No applications tracked yet. Jobs will appear here after each run.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- PLAYBOOKS -->
-    <section id="page-playbooks" class="page">
-      <div class="page-header"><h1>Playbooks</h1></div>
-      <div id="playbooksList" class="playbooks-list">
-        <div class="empty-state">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <p>No playbooks learned yet. The bot learns application flows automatically.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- RUN LOGS -->
-    <section id="page-run-logs" class="page">
-      <div class="page-header"><h1>Run Logs</h1></div>
-      <div id="runLogsList" class="run-logs-list">
-        <div class="empty-state">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <p>No runs yet. Trigger a manual run or wait for the next scheduled run.</p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ═══════ MODAL ═══════ -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal" id="modal">
-      <div class="modal-header">
-        <h3 id="modalTitle">Modal</h3>
-        <button class="modal-close" id="modalClose">&times;</button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
-      <div class="modal-footer" id="modalFooter"></div>
-    </div>
-  </div>
-
-  <!-- ═══════ TOAST ═══════ -->
-  <div class="toast-container" id="toastContainer"></div>
-
-  <script src="app.js"></script>
-</body>
+    <script src="app.js"></script>
+  </body>
 </html>

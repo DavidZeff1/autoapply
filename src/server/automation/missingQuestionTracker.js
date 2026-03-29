@@ -3,10 +3,10 @@
  * confidently, generates reports, and enables user feedback loops.
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
-const reportsDir = path.join(__dirname, '../../../data/reports');
+const reportsDir = path.join(__dirname, "../../../data/reports");
 
 class MissingQuestionTracker {
   constructor() {
@@ -31,16 +31,16 @@ class MissingQuestionTracker {
   recordMissing(question, context = {}) {
     this.questions.push({
       question: question,
-      pageUrl: context.pageUrl || '',
-      jobTitle: context.jobTitle || '',
-      company: context.company || '',
-      fieldType: context.fieldType || 'text',
-      selector: context.selector || '',
-      aiAnswer: context.aiAnswer || null,
-      aiConfidence: context.aiConfidence || 0,
-      timestamp: new Date().toISOString()
+      pageUrl: context.pageUrl || "",
+      jobTitle: context.jobTitle || "",
+      company: context.company || "",
+      fieldType: context.fieldType || "text",
+      selector: context.selector || "",
+      timestamp: new Date().toISOString(),
     });
-    console.log(`[MISSING] Recorded unanswered question: "${question}" (job: ${context.jobTitle || 'unknown'})`);
+    console.log(
+      `[MISSING] Recorded unanswered question: "${question}" (job: ${context.jobTitle || "unknown"})`,
+    );
   }
 
   /**
@@ -48,7 +48,7 @@ class MissingQuestionTracker {
    */
   generateReport() {
     if (this.questions.length === 0) {
-      console.log('[MISSING] No missing questions to report');
+      console.log("[MISSING] No missing questions to report");
       return null;
     }
 
@@ -59,12 +59,14 @@ class MissingQuestionTracker {
       generatedAt: new Date().toISOString(),
       totalQuestions: this.questions.length,
       uniqueQuestions: this._getUniqueCount(),
-      questions: this.questions
+      questions: this.questions,
     };
 
     const filePath = path.join(reportsDir, filename);
     fs.writeFileSync(filePath, JSON.stringify(report, null, 2));
-    console.log(`[MISSING] Report saved: ${filename} (${this.questions.length} questions)`);
+    console.log(
+      `[MISSING] Report saved: ${filename} (${this.questions.length} questions)`,
+    );
     return report;
   }
 
@@ -73,16 +75,19 @@ class MissingQuestionTracker {
    */
   static getAggregated() {
     try {
-      const files = fs.readdirSync(reportsDir)
-        .filter(f => f.startsWith('missing-info'))
+      const files = fs
+        .readdirSync(reportsDir)
+        .filter((f) => f.startsWith("missing-info"))
         .sort()
         .reverse();
 
       const questionMap = {};
       for (const file of files) {
         try {
-          const report = JSON.parse(fs.readFileSync(path.join(reportsDir, file), 'utf-8'));
-          for (const q of (report.questions || [])) {
+          const report = JSON.parse(
+            fs.readFileSync(path.join(reportsDir, file), "utf-8"),
+          );
+          for (const q of report.questions || []) {
             const key = q.question.toLowerCase().trim();
             if (!questionMap[key]) {
               questionMap[key] = {
@@ -92,8 +97,6 @@ class MissingQuestionTracker {
                 companies: [],
                 firstSeen: q.timestamp,
                 lastSeen: q.timestamp,
-                aiAnswer: q.aiAnswer,
-                aiConfidence: q.aiConfidence
               };
             }
             questionMap[key].count++;
@@ -110,15 +113,16 @@ class MissingQuestionTracker {
         }
       }
 
-      return Object.values(questionMap)
-        .sort((a, b) => b.count - a.count);
+      return Object.values(questionMap).sort((a, b) => b.count - a.count);
     } catch {
       return [];
     }
   }
 
   _getUniqueCount() {
-    const unique = new Set(this.questions.map(q => q.question.toLowerCase().trim()));
+    const unique = new Set(
+      this.questions.map((q) => q.question.toLowerCase().trim()),
+    );
     return unique.size;
   }
 

@@ -3,15 +3,16 @@
  * Supports 2Captcha and Anti-Captcha APIs.
  */
 
-const https = require('https');
+const https = require("https");
 
 class CaptchaSolver {
   constructor(config = {}) {
-    this.provider = config.captchaProvider || '';
-    this.apiKey = config.captchaApiKey || '';
-    this.baseUrl = this.provider === '2captcha'
-      ? 'https://2captcha.com'
-      : 'https://api.anti-captcha.com';
+    this.provider = config.captchaProvider || "";
+    this.apiKey = config.captchaApiKey || "";
+    this.baseUrl =
+      this.provider === "2captcha"
+        ? "https://2captcha.com"
+        : "https://api.anti-captcha.com";
   }
 
   isConfigured() {
@@ -26,36 +27,59 @@ class CaptchaSolver {
       const html = document.documentElement.innerHTML.toLowerCase();
 
       // reCAPTCHA v2
-      const hasRecaptchaV2 = !!document.querySelector('.g-recaptcha, [data-sitekey], iframe[src*="recaptcha"]');
+      const hasRecaptchaV2 = !!document.querySelector(
+        '.g-recaptcha, [data-sitekey], iframe[src*="recaptcha"]',
+      );
       // reCAPTCHA v3 (invisible)
-      const hasRecaptchaV3 = html.includes('grecaptcha.execute') || html.includes('recaptcha/api.js?render=');
+      const hasRecaptchaV3 =
+        html.includes("grecaptcha.execute") ||
+        html.includes("recaptcha/api.js?render=");
       // hCaptcha
-      const hasHCaptcha = !!document.querySelector('.h-captcha, [data-hcaptcha-sitekey], iframe[src*="hcaptcha"]');
+      const hasHCaptcha = !!document.querySelector(
+        '.h-captcha, [data-hcaptcha-sitekey], iframe[src*="hcaptcha"]',
+      );
       // Image CAPTCHA
-      const hasImageCaptcha = !!document.querySelector('img[alt*="captcha"], img[src*="captcha"], [class*="captcha"] img');
+      const hasImageCaptcha = !!document.querySelector(
+        'img[alt*="captcha"], img[src*="captcha"], [class*="captcha"] img',
+      );
       // FunCaptcha
-      const hasFunCaptcha = !!document.querySelector('#funcaptcha, [data-public-key]');
+      const hasFunCaptcha = !!document.querySelector(
+        "#funcaptcha, [data-public-key]",
+      );
 
-      let sitekey = '';
-      const recaptchaEl = document.querySelector('[data-sitekey]');
-      if (recaptchaEl) sitekey = recaptchaEl.getAttribute('data-sitekey');
-      const hcaptchaEl = document.querySelector('[data-hcaptcha-sitekey]');
-      if (hcaptchaEl) sitekey = hcaptchaEl.getAttribute('data-hcaptcha-sitekey');
+      let sitekey = "";
+      const recaptchaEl = document.querySelector("[data-sitekey]");
+      if (recaptchaEl) sitekey = recaptchaEl.getAttribute("data-sitekey");
+      const hcaptchaEl = document.querySelector("[data-hcaptcha-sitekey]");
+      if (hcaptchaEl)
+        sitekey = hcaptchaEl.getAttribute("data-hcaptcha-sitekey");
 
       return {
-        detected: hasRecaptchaV2 || hasRecaptchaV3 || hasHCaptcha || hasImageCaptcha || hasFunCaptcha,
-        type: hasRecaptchaV2 ? 'recaptcha-v2'
-          : hasRecaptchaV3 ? 'recaptcha-v3'
-          : hasHCaptcha ? 'hcaptcha'
-          : hasImageCaptcha ? 'image'
-          : hasFunCaptcha ? 'funcaptcha'
-          : 'none',
-        sitekey
+        detected:
+          hasRecaptchaV2 ||
+          hasRecaptchaV3 ||
+          hasHCaptcha ||
+          hasImageCaptcha ||
+          hasFunCaptcha,
+        type: hasRecaptchaV2
+          ? "recaptcha-v2"
+          : hasRecaptchaV3
+            ? "recaptcha-v3"
+            : hasHCaptcha
+              ? "hcaptcha"
+              : hasImageCaptcha
+                ? "image"
+                : hasFunCaptcha
+                  ? "funcaptcha"
+                  : "none",
+        sitekey,
       };
     });
 
     if (result.detected) {
-      console.log(`[CAPTCHA] Detected ${result.type} CAPTCHA${result.sitekey ? ` (sitekey: ${result.sitekey.substring(0, 20)}...)` : ''}`);
+      console.log(
+        `[CAPTCHA] Detected ${result.type} CAPTCHA${result.sitekey ? ` (sitekey: ${result.sitekey.substring(0, 20)}...)` : ""}`,
+      );
     }
 
     return result;
@@ -66,24 +90,37 @@ class CaptchaSolver {
    */
   async solve(page, captchaInfo) {
     if (!this.isConfigured()) {
-      console.warn('[CAPTCHA] No CAPTCHA solving service configured — skipping');
-      return { solved: false, reason: 'not-configured' };
+      console.warn(
+        "[CAPTCHA] No CAPTCHA solving service configured — skipping",
+      );
+      return { solved: false, reason: "not-configured" };
     }
 
     const pageUrl = page.url();
 
     try {
       switch (captchaInfo.type) {
-        case 'recaptcha-v2':
-          return await this._solveRecaptchaV2(page, captchaInfo.sitekey, pageUrl);
-        case 'recaptcha-v3':
-          return await this._solveRecaptchaV3(page, captchaInfo.sitekey, pageUrl);
-        case 'hcaptcha':
+        case "recaptcha-v2":
+          return await this._solveRecaptchaV2(
+            page,
+            captchaInfo.sitekey,
+            pageUrl,
+          );
+        case "recaptcha-v3":
+          return await this._solveRecaptchaV3(
+            page,
+            captchaInfo.sitekey,
+            pageUrl,
+          );
+        case "hcaptcha":
           return await this._solveHCaptcha(page, captchaInfo.sitekey, pageUrl);
-        case 'image':
+        case "image":
           return await this._solveImageCaptcha(page);
         default:
-          return { solved: false, reason: `Unsupported CAPTCHA type: ${captchaInfo.type}` };
+          return {
+            solved: false,
+            reason: `Unsupported CAPTCHA type: ${captchaInfo.type}`,
+          };
       }
     } catch (err) {
       console.error(`[CAPTCHA] Solving failed:`, err.message);
@@ -92,14 +129,14 @@ class CaptchaSolver {
   }
 
   async _solveRecaptchaV2(page, sitekey, pageUrl) {
-    if (this.provider === '2captcha') {
+    if (this.provider === "2captcha") {
       // Submit task
-      const taskId = await this._request2Captcha('/in.php', {
+      const taskId = await this._request2Captcha("/in.php", {
         key: this.apiKey,
-        method: 'userrecaptcha',
+        method: "userrecaptcha",
         googlekey: sitekey,
         pageurl: pageUrl,
-        json: 1
+        json: 1,
       });
 
       // Poll for result
@@ -107,17 +144,17 @@ class CaptchaSolver {
 
       // Inject the token
       await page.evaluate((token) => {
-        document.querySelector('#g-recaptcha-response').value = token;
+        document.querySelector("#g-recaptcha-response").value = token;
         // Try to trigger the callback
-        if (typeof ___grecaptcha_cfg !== 'undefined') {
+        if (typeof ___grecaptcha_cfg !== "undefined") {
           const clients = ___grecaptcha_cfg.clients;
           if (clients) {
-            Object.keys(clients).forEach(key => {
+            Object.keys(clients).forEach((key) => {
               const client = clients[key];
               // Find callback
               const findCallback = (obj) => {
-                if (!obj || typeof obj !== 'object') return null;
-                if (typeof obj.callback === 'function') return obj.callback;
+                if (!obj || typeof obj !== "object") return null;
+                if (typeof obj.callback === "function") return obj.callback;
                 for (const k of Object.keys(obj)) {
                   const cb = findCallback(obj[k]);
                   if (cb) return cb;
@@ -134,140 +171,189 @@ class CaptchaSolver {
       return { solved: true, token };
     }
 
-    return { solved: false, reason: 'Provider not supported for reCAPTCHA v2' };
+    return { solved: false, reason: "Provider not supported for reCAPTCHA v2" };
   }
 
   async _solveRecaptchaV3(page, sitekey, pageUrl) {
-    if (this.provider === '2captcha') {
-      const taskId = await this._request2Captcha('/in.php', {
+    if (this.provider === "2captcha") {
+      const taskId = await this._request2Captcha("/in.php", {
         key: this.apiKey,
-        method: 'userrecaptcha',
+        method: "userrecaptcha",
         googlekey: sitekey,
         pageurl: pageUrl,
-        version: 'v3',
-        action: 'verify',
+        version: "v3",
+        action: "verify",
         min_score: 0.3,
-        json: 1
+        json: 1,
       });
 
       const token = await this._poll2Captcha(taskId);
 
       await page.evaluate((token) => {
         // Find hidden textarea for token injection
-        const textarea = document.querySelector('[name="g-recaptcha-response"]') ||
-                         document.querySelector('#g-recaptcha-response');
+        const textarea =
+          document.querySelector('[name="g-recaptcha-response"]') ||
+          document.querySelector("#g-recaptcha-response");
         if (textarea) textarea.value = token;
       }, token);
 
       return { solved: true, token };
     }
 
-    return { solved: false, reason: 'Provider not supported for reCAPTCHA v3' };
+    return { solved: false, reason: "Provider not supported for reCAPTCHA v3" };
   }
 
   async _solveHCaptcha(page, sitekey, pageUrl) {
-    if (this.provider === '2captcha') {
-      const taskId = await this._request2Captcha('/in.php', {
+    if (this.provider === "2captcha") {
+      const taskId = await this._request2Captcha("/in.php", {
         key: this.apiKey,
-        method: 'hcaptcha',
+        method: "hcaptcha",
         sitekey: sitekey,
         pageurl: pageUrl,
-        json: 1
+        json: 1,
       });
 
       const token = await this._poll2Captcha(taskId);
 
       await page.evaluate((token) => {
         // Set the hCaptcha response
-        const response = document.querySelector('[name="h-captcha-response"]') ||
-                         document.querySelector('textarea[name="h-captcha-response"]');
+        const response =
+          document.querySelector('[name="h-captcha-response"]') ||
+          document.querySelector('textarea[name="h-captcha-response"]');
         if (response) response.value = token;
-        // Trigger the callback
-        if (window.hcaptcha) {
-          // Try using hcaptcha API
+        // Also set g-recaptcha-response (hCaptcha uses this too)
+        const gResponse = document.querySelector(
+          '[name="g-recaptcha-response"]',
+        );
+        if (gResponse) gResponse.value = token;
+        // Trigger the hCaptcha callback
+        if (
+          window.hcaptcha &&
+          typeof window.hcaptcha.getRespKey === "function"
+        ) {
+          try {
+            const widgetIds = window.hcaptcha.getAllResponse
+              ? Object.keys(window.hcaptcha.getAllResponse())
+              : [];
+            if (widgetIds.length) {
+              window.hcaptcha.execute(widgetIds[0], { async: false });
+            }
+          } catch (e) {
+            /* ignore callback errors */
+          }
+        }
+        // Also try to find and call the onVerify callback from the iframe
+        const hcaptchaIframes = document.querySelectorAll(
+          'iframe[src*="hcaptcha"]',
+        );
+        if (hcaptchaIframes.length) {
+          const event = new Event("hcaptchaCallback");
+          document.dispatchEvent(event);
         }
       }, token);
 
       return { solved: true, token };
     }
 
-    return { solved: false, reason: 'Provider not supported for hCaptcha' };
+    return { solved: false, reason: "Provider not supported for hCaptcha" };
   }
 
   async _solveImageCaptcha(page) {
     // Take screenshot of CAPTCHA image and send to solving service
-    const captchaImg = await page.$('img[src*="captcha"], [class*="captcha"] img');
-    if (!captchaImg) return { solved: false, reason: 'Could not find CAPTCHA image' };
+    const captchaImg = await page.$(
+      'img[src*="captcha"], [class*="captcha"] img',
+    );
+    if (!captchaImg)
+      return { solved: false, reason: "Could not find CAPTCHA image" };
 
-    const screenshot = await captchaImg.screenshot({ encoding: 'base64' });
+    const screenshot = await captchaImg.screenshot({ encoding: "base64" });
 
-    if (this.provider === '2captcha') {
-      const taskId = await this._request2Captcha('/in.php', {
+    if (this.provider === "2captcha") {
+      const taskId = await this._request2Captcha("/in.php", {
         key: this.apiKey,
-        method: 'base64',
+        method: "base64",
         body: screenshot,
-        json: 1
+        json: 1,
       });
 
       const text = await this._poll2Captcha(taskId);
 
       // Find the input field near the CAPTCHA and type the answer
-      const input = await page.$('[class*="captcha"] input, input[name*="captcha"]');
+      const input = await page.$(
+        '[class*="captcha"] input, input[name*="captcha"]',
+      );
       if (input) {
         await input.fill(text);
         return { solved: true, text };
       }
     }
 
-    return { solved: false, reason: 'Could not fill CAPTCHA answer' };
+    return { solved: false, reason: "Could not fill CAPTCHA answer" };
   }
 
   async _request2Captcha(endpoint, params) {
     return new Promise((resolve, reject) => {
-      const query = Object.entries(params)
+      const postData = Object.entries(params)
         .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
-        .join('&');
+        .join("&");
 
-      const url = `${this.baseUrl}${endpoint}?${query}`;
+      const urlObj = new URL(`${this.baseUrl}${endpoint}`);
+      const options = {
+        hostname: urlObj.hostname,
+        path: urlObj.pathname,
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Content-Length": Buffer.byteLength(postData),
+        },
+      };
 
-      https.get(url, (res) => {
-        let data = '';
-        res.on('data', c => data += c);
-        res.on('end', () => {
+      const req = https.request(options, (res) => {
+        let data = "";
+        res.on("data", (c) => (data += c));
+        res.on("end", () => {
           try {
             const json = JSON.parse(data);
             if (json.status === 1) resolve(json.request);
-            else reject(new Error(json.request || 'Unknown error'));
+            else reject(new Error(json.request || "Unknown error"));
           } catch {
             reject(new Error(`Invalid response: ${data}`));
           }
         });
-      }).on('error', reject);
+      });
+      req.on("error", reject);
+      req.write(postData);
+      req.end();
     });
   }
 
   async _poll2Captcha(taskId, maxAttempts = 30) {
     for (let i = 0; i < maxAttempts; i++) {
-      await new Promise(r => setTimeout(r, 5000));
+      await new Promise((r) => setTimeout(r, 5000));
 
       const result = await new Promise((resolve, reject) => {
         const url = `${this.baseUrl}/res.php?key=${this.apiKey}&action=get&id=${taskId}&json=1`;
-        https.get(url, (res) => {
-          let data = '';
-          res.on('data', c => data += c);
-          res.on('end', () => {
-            try { resolve(JSON.parse(data)); }
-            catch { reject(new Error(data)); }
-          });
-        }).on('error', reject);
+        https
+          .get(url, (res) => {
+            let data = "";
+            res.on("data", (c) => (data += c));
+            res.on("end", () => {
+              try {
+                resolve(JSON.parse(data));
+              } catch {
+                reject(new Error(data));
+              }
+            });
+          })
+          .on("error", reject);
       });
 
       if (result.status === 1) return result.request;
-      if (result.request !== 'CAPCHA_NOT_READY') {
+      if (result.request !== "CAPCHA_NOT_READY") {
         throw new Error(result.request);
       }
     }
-    throw new Error('CAPTCHA solving timed out');
+    throw new Error("CAPTCHA solving timed out");
   }
 }
 

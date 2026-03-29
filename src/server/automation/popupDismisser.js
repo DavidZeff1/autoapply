@@ -5,16 +5,16 @@
 
 // Common selectors for various popup types
 const COOKIE_SELECTORS = [
-  '#onetrust-accept-btn-handler',
+  "#onetrust-accept-btn-handler",
   '[id*="cookie"] button[class*="accept"]',
   '[id*="cookie"] button[class*="agree"]',
   '[class*="cookie"] button[class*="accept"]',
   '[class*="cookie-banner"] button',
   '[data-testid="cookie-accept"]',
-  '#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll',
-  '.cc-btn.cc-allow',
-  '.cc-accept',
-  '#accept-cookie',
+  "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll",
+  ".cc-btn.cc-allow",
+  ".cc-accept",
+  "#accept-cookie",
   'button[aria-label="Accept cookies"]',
   'button[aria-label="Accept all cookies"]',
   '[class*="consent"] button[class*="accept"]',
@@ -32,10 +32,10 @@ const POPUP_CLOSE_SELECTORS = [
   'button[class*="dismiss"]',
   '[class*="notification"] [class*="close"]',
   '[class*="banner"] [class*="close"]',
-  '.modal .close',
-  '.popup-close',
+  ".modal .close",
+  ".popup-close",
   '[data-dismiss="modal"]',
-  'button.close-btn',
+  "button.close-btn",
 ];
 
 const CHAT_WIDGET_SELECTORS = [
@@ -60,6 +60,7 @@ class PopupDismisser {
   constructor(page) {
     this.page = page;
     this.dismissed = [];
+    this._dialogHandlerSet = false;
   }
 
   /**
@@ -67,12 +68,14 @@ class PopupDismisser {
    */
   async dismissAll() {
     const results = [];
-    results.push(...await this._trySelectors('cookie', COOKIE_SELECTORS));
-    results.push(...await this._trySelectors('popup', POPUP_CLOSE_SELECTORS));
-    results.push(...await this._trySelectors('chat', CHAT_WIDGET_SELECTORS));
-    results.push(...await this._trySelectors('notification', NOTIFICATION_SELECTORS));
-    results.push(...await this._handleBrowserDialogs());
-    results.push(...await this._handleIframeOverlays());
+    results.push(...(await this._trySelectors("cookie", COOKIE_SELECTORS)));
+    results.push(...(await this._trySelectors("popup", POPUP_CLOSE_SELECTORS)));
+    results.push(...(await this._trySelectors("chat", CHAT_WIDGET_SELECTORS)));
+    results.push(
+      ...(await this._trySelectors("notification", NOTIFICATION_SELECTORS)),
+    );
+    results.push(...(await this._handleBrowserDialogs()));
+    results.push(...(await this._handleIframeOverlays()));
     this.dismissed.push(...results);
     return results;
   }
@@ -82,8 +85,8 @@ class PopupDismisser {
    */
   async dismissBlocking() {
     const results = [];
-    results.push(...await this._trySelectors('cookie', COOKIE_SELECTORS));
-    results.push(...await this._dismissBlockingOverlays());
+    results.push(...(await this._trySelectors("cookie", COOKIE_SELECTORS)));
+    results.push(...(await this._dismissBlockingOverlays()));
     this.dismissed.push(...results);
     return results;
   }
@@ -102,7 +105,7 @@ class PopupDismisser {
             await el.click({ timeout: 2000 });
             results.push({ category, selector, success: true });
             console.log(`[POPUP] Dismissed ${category}: ${selector}`);
-            await new Promise(r => setTimeout(r, 500));
+            await new Promise((r) => setTimeout(r, 500));
           }
         }
       } catch {
@@ -117,12 +120,16 @@ class PopupDismisser {
    */
   async _handleBrowserDialogs() {
     const results = [];
-    // Playwright auto-dismisses dialogs by default, but we set a listener
-    this.page.on('dialog', async dialog => {
-      console.log(`[POPUP] Browser dialog dismissed: ${dialog.type()} — "${dialog.message()}"`);
-      await dialog.dismiss();
-      results.push({ category: 'dialog', type: dialog.type(), success: true });
-    });
+    // Only register the listener once per PopupDismisser instance
+    if (!this._dialogHandlerSet) {
+      this._dialogHandlerSet = true;
+      this.page.on("dialog", async (dialog) => {
+        console.log(
+          `[POPUP] Browser dialog dismissed: ${dialog.type()} — "${dialog.message()}"`,
+        );
+        await dialog.dismiss();
+      });
+    }
     return results;
   }
 
@@ -135,7 +142,7 @@ class PopupDismisser {
       // Find elements with high z-index that cover the viewport
       const overlays = await this.page.evaluate(() => {
         const found = [];
-        const elements = document.querySelectorAll('div, section, aside');
+        const elements = document.querySelectorAll("div, section, aside");
         for (const el of elements) {
           const style = window.getComputedStyle(el);
           const zIndex = parseInt(style.zIndex) || 0;
@@ -144,20 +151,20 @@ class PopupDismisser {
 
           if (
             zIndex > 100 &&
-            (position === 'fixed' || position === 'absolute') &&
+            (position === "fixed" || position === "absolute") &&
             rect.width > window.innerWidth * 0.5 &&
             rect.height > window.innerHeight * 0.3
           ) {
             // Look for close button inside
             const closeBtn = el.querySelector(
-              'button[class*="close"], [class*="close"], [aria-label="Close"], button[class*="dismiss"]'
+              'button[class*="close"], [class*="close"], [aria-label="Close"], button[class*="dismiss"]',
             );
             if (closeBtn) {
               found.push({ hasClose: true, selector: null });
               closeBtn.click();
             } else {
               // Try hiding the overlay directly
-              el.style.display = 'none';
+              el.style.display = "none";
               found.push({ hasClose: false, hidden: true });
             }
           }
@@ -166,7 +173,11 @@ class PopupDismisser {
       });
 
       if (overlays.length > 0) {
-        results.push({ category: 'blocking-overlay', count: overlays.length, success: true });
+        results.push({
+          category: "blocking-overlay",
+          count: overlays.length,
+          success: true,
+        });
         console.log(`[POPUP] Dismissed ${overlays.length} blocking overlay(s)`);
       }
     } catch (err) {
@@ -182,14 +193,19 @@ class PopupDismisser {
     const results = [];
     try {
       for (const selector of CHAT_WIDGET_SELECTORS) {
-        const iframe = await this.page.$(`iframe${selector.includes('iframe') ? '' : ':has(' + selector + ')'}`);
+        const iframe = await this.page.$(
+          `iframe${selector.includes("iframe") ? "" : ":has(" + selector + ")"}`,
+        );
         if (iframe) {
           // Try to minimize or hide the iframe
-          await this.page.evaluate(sel => {
-            const el = document.querySelector(sel);
-            if (el) el.style.display = 'none';
-          }, selector.includes('iframe') ? selector : `iframe`);
-          results.push({ category: 'iframe-widget', success: true });
+          await this.page.evaluate(
+            (sel) => {
+              const el = document.querySelector(sel);
+              if (el) el.style.display = "none";
+            },
+            selector.includes("iframe") ? selector : `iframe`,
+          );
+          results.push({ category: "iframe-widget", success: true });
         }
       }
     } catch {
@@ -209,9 +225,9 @@ class PopupDismisser {
             if (node.nodeType !== 1) continue;
             const style = window.getComputedStyle(node);
             const zIndex = parseInt(style.zIndex) || 0;
-            if (zIndex > 500 && style.position === 'fixed') {
+            if (zIndex > 500 && style.position === "fixed") {
               const closeBtn = node.querySelector(
-                'button[class*="close"], [aria-label="Close"], [class*="dismiss"]'
+                'button[class*="close"], [aria-label="Close"], [class*="dismiss"]',
               );
               if (closeBtn) {
                 setTimeout(() => closeBtn.click(), 1000);
